@@ -20,10 +20,58 @@
   const $$ = (s) => Array.from(document.querySelectorAll(s));
   const espera = (ms) => new Promise((r) => setTimeout(r, ms));
   const limitar = (v, a, b) => Math.max(a, Math.min(b, v));
+  const REDUCIDO = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const vibrar = (p) => {
     const ua = navigator.userActivation;
     if (ua && !ua.hasBeenActive) return; // el navegador solo deja vibrar después de un toque
     try { navigator.vibrate && navigator.vibrate(p); } catch (e) {}
+  };
+
+  /* ---------------- Colores ---------------- */
+  function rgb(hex) {
+    let h = String(hex || "#888").replace("#", "");
+    if (h.length === 3) h = h.split("").map((c) => c + c).join("");
+    const n = parseInt(h, 16) || 0;
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+  const hexA = (hex, a) => { const [r, g, b] = rgb(hex); return `rgba(${r},${g},${b},${a})`; };
+  const oscuro = (hex, f = 0.55) => { const [r, g, b] = rgb(hex); return `rgb(${(r * f) | 0},${(g * f) | 0},${(b * f) | 0})`; };
+  function pintarColor(el, p) {
+    el.style.setProperty("--color", p.color);
+    el.style.setProperty("--color-a", hexA(p.color, 0.55));
+    el.style.setProperty("--color-osc", oscuro(p.color));
+  }
+
+  const COLOR_TIPO = {
+    "eléctrico": "#E8A800", "hielo": "#3FB5E0", "volador": "#8F7AE6", "normal": "#9C9A7E", "planta": "#3FA34D",
+    "fuego": "#F26B1D", "agua": "#3B82F6", "hada": "#E879B8", "navideño": "#E3263C", "siniestro": "#4B3F5C",
+    "psíquico": "#F0508C", "dragón": "#5B4BE0", "tierra": "#C8994A", "roca": "#A8904A", "bicho": "#8BB020",
+    "veneno": "#A040A0", "lucha": "#C03028", "fantasma": "#705898", "acero": "#8A9BB0",
+  };
+  function chipsTipo(tipo, max = 9) {
+    const frag = document.createDocumentFragment();
+    String(tipo || "").split("·").map((t) => t.trim()).filter(Boolean).slice(0, max).forEach((t) => {
+      const k = t.toLowerCase();
+      const s = document.createElement("span");
+      s.className = "tipo" + (k === "legendario" ? " legendario" : "");
+      s.style.setProperty("--c", COLOR_TIPO[k] || "#6f7596");
+      s.textContent = t;
+      frag.appendChild(s);
+    });
+    return frag;
+  }
+  function stats(p) {
+    if (Array.isArray(p.stats)) return p.stats;
+    return ["Espíritu navideño", "Ternura", "Energía"].map((n, i) => {
+      let h = 7;
+      for (const ch of p.id + i) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+      return [n, p.legendario ? 100 - i * 2 : 62 + (h % 37)];
+    });
+  }
+  const nuevaPB = (clase = "") => {
+    const el = $("#tpl-pb").content.firstElementChild.cloneNode(true);
+    if (clase) el.className += " " + clase;
+    return el;
   };
 
   /* ---------------- Progreso guardado ---------------- */
@@ -78,8 +126,14 @@
       o.start(t0);
       o.stop(t0 + dur + 0.05);
     },
-    aparece() { [523, 659, 784, 1047, 1319].forEach((f, i) => this.nota(f, i * 0.07, 0.18)); },
+    aparece() {
+      this.barrido(200, 1600, 0.5, "sine", 0.05);
+      [523, 659, 784, 1047, 1319].forEach((f, i) => this.nota(f, 0.25 + i * 0.07, 0.18));
+    },
     lanzar() { this.barrido(300, 1400, 0.45, "triangle", 0.08); },
+    impacto() { this.nota(140, 0, 0.08, "square", 0.07); this.nota(1800, 0, 0.04, "square", 0.04); },
+    absorber() { this.barrido(1400, 180, 0.7, "sawtooth", 0.04); this.barrido(700, 90, 0.7, "square", 0.03); },
+    rebote() { this.nota(220, 0, 0.06, "square", 0.05); this.nota(260, 0.22, 0.05, "square", 0.035); },
     meneo() { this.nota(196, 0, 0.12, "square", 0.05); this.nota(147, 0.08, 0.1, "square", 0.04); },
     atrapado() {
       this.nota(1200, 0, 0.05, "square", 0.05);
@@ -87,12 +141,13 @@
         this.nota(f, 0.15 + i * 0.12, i === 6 ? 0.5 : 0.11, "square", 0.05));
     },
     yaAtrapado() { this.nota(880, 0, 0.1, "triangle", 0.06); this.nota(1175, 0.1, 0.2, "triangle", 0.06); },
+    pokedex() { [1568, 1976, 2349].forEach((f, i) => this.nota(f, i * 0.06, 0.06, "square", 0.03)); },
     legendario() {
-      this.barrido(55, 40, 1.6, "sawtooth", 0.09);                       // temblor
-      [220, 262, 330, 440, 523, 659, 880, 1047].forEach((f, i) => this.nota(f, 0.5 + i * 0.1, 0.3, "square", 0.05));
-      [1047, 1319, 1568].forEach((f) => this.nota(f, 1.4, 0.9, "triangle", 0.05));
+      this.barrido(55, 40, 2.2, "sawtooth", 0.09);                       // temblor
+      [220, 262, 330, 440, 523, 659, 880, 1047].forEach((f, i) => this.nota(f, 1.1 + i * 0.1, 0.3, "square", 0.05));
+      [1047, 1319, 1568].forEach((f) => this.nota(f, 2.0, 1.1, "triangle", 0.05));
     },
-    pip(final) { this.nota(final ? 1320 : 880, 0, 0.15, "square", 0.06); },
+    pip() { this.nota(880, 0, 0.15, "square", 0.06); },
     obturador() { this.barrido(2400, 300, 0.12, "square", 0.05); },
     // "Jingle Bells" (dominio público, 1857)
     villancico() {
@@ -118,8 +173,8 @@
       return vs.find((v) => /^es[-_]MX/i.test(v.lang)) || vs.find((v) => /^es[-_](US|419)/i.test(v.lang)) ||
              vs.find((v) => /^es/i.test(v.lang)) || null;
     },
-    decir(texto) {
-      if (!estado.sonido || !this.hay) return;
+    decir(texto, alEmpezar, alTerminar) {
+      if (!estado.sonido || !this.hay) return false;
       try {
         speechSynthesis.cancel();
         const limpio = texto.replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu, "")
@@ -130,8 +185,11 @@
         u.lang = v ? v.lang : "es-MX";
         u.rate = 1.05;
         u.pitch = 1.15;
+        u.onstart = alEmpezar || null;
+        u.onend = u.onerror = alTerminar || null;
         speechSynthesis.speak(u);
-      } catch (e) {}
+        return true;
+      } catch (e) { return false; }
     },
     callar() { if (this.hay) try { speechSynthesis.cancel(); } catch (e) {} },
   };
@@ -141,10 +199,9 @@
     const cv = $("#fx"), cx = cv.getContext("2d");
     let W = 0, H = 0, dpr = 1;
     const copos = [], confeti = [];
-    const reducido = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let maxCopos = reducido ? 15 : 70, base = maxCopos;
+    let maxCopos = REDUCIDO ? 15 : 70, base = maxCopos;
     let velocidad = 1, viento = 0, finVentisca = 0;
-    const colores = ["#FFC93C", "#D7263D", "#4FC3F7", "#5be37a", "#ffffff", "#ff8fab"];
+    const colores = ["#FFCB45", "#E3263C", "#7FD8FF", "#5be37a", "#ffffff", "#ff8fab"];
 
     function medir() {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -153,26 +210,29 @@
       cx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
     function nuevoCopo(arriba) {
-      return { x: Math.random() * W, y: arriba ? -10 : Math.random() * H, r: 1.5 + Math.random() * 3,
-               v: 0.4 + Math.random() * 1.1, d: Math.random() * Math.PI * 2 };
+      const r = 1 + Math.random() * 3.2;
+      return { x: Math.random() * W, y: arriba ? -10 : Math.random() * H, r, v: 0.3 + r * 0.35, a: 0.35 + r * 0.17,
+               d: Math.random() * Math.PI * 2 };
     }
     function cuadro(ts) {
       if (finVentisca && ts > finVentisca) { finVentisca = 0; velocidad = 1; viento = 0; maxCopos = base; }
       cx.clearRect(0, 0, W, H);
       while (copos.length < maxCopos) copos.push(nuevoCopo(false));
       if (copos.length > maxCopos) copos.length = maxCopos;
-      cx.fillStyle = "rgba(255,255,255,.85)";
       for (const c of copos) {
-        c.y += c.v * velocidad; c.d += 0.02; c.x += Math.sin(c.d) * 0.5 + viento * c.v;
+        c.y += c.v * velocidad; c.d += 0.02; c.x += Math.sin(c.d) * 0.45 + viento * c.v;
         if (c.y > H + 10) Object.assign(c, nuevoCopo(true));
         if (c.x > W + 10) c.x = -10;
+        cx.globalAlpha = Math.min(1, c.a);
+        cx.fillStyle = "#fff";
         cx.beginPath(); cx.arc(c.x, c.y, c.r, 0, Math.PI * 2); cx.fill();
       }
+      cx.globalAlpha = 1;
       for (let i = confeti.length - 1; i >= 0; i--) {
         const p = confeti[i];
         p.vy += 0.25; p.vx *= 0.99; p.x += p.vx; p.y += p.vy; p.rot += p.vr;
         if (p.y > H + 20) { confeti.splice(i, 1); continue; }
-        cx.save(); cx.translate(p.x, p.y); cx.rotate(p.rot);
+        cx.save(); cx.translate(p.x, p.y); cx.rotate(p.rot); cx.scale(1, Math.cos(p.rot * 2));
         cx.fillStyle = p.c; cx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
         cx.restore();
       }
@@ -183,7 +243,7 @@
     requestAnimationFrame(cuadro);
     return {
       confeti(x = W / 2, y = H / 3, n = 120) {
-        if (reducido) n = 30;
+        if (REDUCIDO) n = 30;
         for (let i = 0; i < n; i++) {
           const a = Math.random() * Math.PI * 2, v = 4 + Math.random() * 9;
           confeti.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 6, rot: Math.random() * 6,
@@ -191,14 +251,81 @@
                          c: colores[(Math.random() * colores.length) | 0] });
         }
       },
-      poca(n) { base = reducido ? Math.min(n, 15) : n; if (!finVentisca) maxCopos = base; },
+      poca(n) { base = REDUCIDO ? Math.min(n, 15) : n; if (!finVentisca) maxCopos = base; },
       ventisca(ms) {
-        if (reducido) return;
+        if (REDUCIDO) return;
         maxCopos = 320; velocidad = 4; viento = 2.2;
         finVentisca = performance.now() + ms;
       },
     };
   })();
+
+  /* ---------------- Efectos sueltos ---------------- */
+  const T = (x, y, extra = "") => `translate(${x}px, ${y}px) translate(-50%, -50%) ${extra}`;
+
+  function chispas(x, y, n = 12, color = "#FFCB45", radio = 110) {
+    if (REDUCIDO) n = Math.min(n, 4);
+    for (let i = 0; i < n; i++) {
+      const d = document.createElement("div");
+      d.className = "chispa";
+      d.style.setProperty("--c", color);
+      document.body.appendChild(d);
+      const a = Math.random() * Math.PI * 2, r = radio * (0.45 + Math.random() * 0.75), s = 0.6 + Math.random();
+      d.animate([
+        { transform: `translate(${x}px, ${y}px) scale(${s})`, opacity: 1 },
+        { transform: `translate(${x + Math.cos(a) * r}px, ${y + Math.sin(a) * r}px) scale(0)`, opacity: 0 },
+      ], { duration: 700 + Math.random() * 500, easing: "cubic-bezier(.2,.8,.2,1)", fill: "both" })
+        .finished.then(() => d.remove());
+    }
+  }
+
+  function estela(x, y) {
+    const e = document.createElement("div");
+    e.className = "estela";
+    document.body.appendChild(e);
+    e.animate([
+      { transform: `translate(${x}px, ${y}px) scale(1)`, opacity: 0.9 },
+      { transform: `translate(${x}px, ${y}px) scale(.15)`, opacity: 0 },
+    ], { duration: 380, fill: "both" }).finished.then(() => e.remove());
+  }
+
+  function estrellasVuelan(x, y) {
+    [-135, -90, -45].forEach((g, i) => {
+      const s = document.createElement("span");
+      s.className = "estrella-vuela";
+      s.textContent = "★";
+      document.body.appendChild(s);
+      const a = (g * Math.PI) / 180;
+      s.animate([
+        { transform: T(x, y, "scale(.2) rotate(0deg)"), opacity: 1 },
+        { transform: T(x + Math.cos(a) * 90, y + Math.sin(a) * 90, "scale(1.25) rotate(140deg)"), opacity: 1, offset: 0.6 },
+        { transform: T(x + Math.cos(a) * 112, y + Math.sin(a) * 112, "scale(.8) rotate(200deg)"), opacity: 0 },
+      ], { duration: 1100, delay: i * 70, easing: "cubic-bezier(.2,.8,.2,1)", fill: "both" }).finished.then(() => s.remove());
+    });
+  }
+
+  function destelloPantalla(ms = 700) {
+    const d = document.createElement("div");
+    d.className = "destello-pantalla";
+    document.body.appendChild(d);
+    d.animate([{ opacity: 0 }, { opacity: 1, offset: 0.15 }, { opacity: 0 }], { duration: ms, fill: "both" })
+      .finished.then(() => d.remove());
+  }
+
+  function temblor(el, veces = 6) {
+    el.animate([
+      { transform: "translate(0,0)" }, { transform: "translate(-8px,4px)" }, { transform: "translate(7px,-5px)" },
+      { transform: "translate(-6px,-3px)" }, { transform: "translate(5px,6px)" }, { transform: "translate(0,0)" },
+    ], { duration: 120, iterations: veces });
+  }
+
+  function mensajeGrande(t) {
+    const m = $("#mensaje-grande");
+    const s = m.querySelector("span");
+    s.textContent = t;
+    m.classList.remove("oculto");
+    s.style.animation = "none"; void s.offsetWidth; s.style.animation = "";
+  }
 
   /* ---------------- Utilidades de interfaz ---------------- */
   function dibujoDe(p) {
@@ -215,56 +342,73 @@
 
   function llenarTextos() {
     document.title = CFG.titulo;
+    const partes = String(CFG.titulo).trim().split(/\s+/);
+    const titulo2 = partes.length > 1 ? partes.pop() : "";
     const textos = {
-      titulo: CFG.titulo, salon: CFG.salon, total: LISTA.length, mensajeFinal: CFG.mensajeFinal,
+      titulo1: partes.join(" "), titulo2,
+      salon: CFG.salon, total: LISTA.length, mensajeFinal: CFG.mensajeFinal,
       historia: CFG.historia ||
         "Hay " + LISTA.length + " Pokémon navideños escondidos en nuestra puerta. " +
-        "Activa la cámara y apunta a los adornos para hacerlos aparecer.",
+        "Activa la cámara y apunta a las esferas para hacerlos aparecer.",
     };
     $$("[data-texto]").forEach((el) => { el.textContent = textos[el.dataset.texto]; });
   }
 
+  function pintarPips() {
+    $$("[data-pips]").forEach((cont) => {
+      cont.innerHTML = "";
+      LISTA.forEach((p) => {
+        const s = document.createElement("span");
+        s.className = "pip" + (atrapado(p.id) ? " lleno" : "");
+        cont.appendChild(s);
+      });
+      if (LEG) {
+        const s = document.createElement("span");
+        s.className = "pip estrella" + (estado.legendario ? " lleno" : "");
+        s.textContent = "⭐";
+        cont.appendChild(s);
+      }
+    });
+  }
+
   function actualizarProgreso() {
-    const t = estado.atrapados.length + "/" + LISTA.length;
-    $$(".progreso").forEach((el) => (el.textContent = t));
-    $("#contador-cam").textContent = faltaLegendario() ? "⭐ ¡Busca al legendario!" :
-      (misionCompleta() && LEG ? "⭐ ¡Misión cumplida!" : "🎁 " + t);
-    $("#relleno").style.width = (100 * estado.atrapados.length / LISTA.length) + "%";
+    $$(".progreso").forEach((el) => (el.textContent = estado.atrapados.length + "/" + LISTA.length));
+    pintarPips();
+    const total = LISTA.length + (LEG ? 1 : 0);
+    const hechos = estado.atrapados.length + (LEG && estado.legendario ? 1 : 0);
+    $("#anillo-valor").style.strokeDashoffset = String(326.7 * (1 - hechos / total));
     $("#btn-ir-medalla").classList.toggle("oculto", !misionCompleta());
     $("#btn-buscar-leg").classList.toggle("oculto", !faltaLegendario());
     $("#btn-saltar").classList.toggle("oculto", !faltaLegendario());
     $("#btn-seguir").classList.toggle("oculto", completo());
   }
 
-  function tarjeta(p) {
+  function tarjeta(p, i) {
     const ok = esAtrapado(p);
     const b = document.createElement("button");
     b.className = "tarjeta" + (ok ? "" : " bloqueada") + (p.legendario ? " leg" : "");
-    b.style.setProperty("--color", p.color);
+    b.style.setProperty("--i", i);
+    pintarColor(b, p);
     const n = document.createElement("span"); n.className = "num"; n.textContent = p.legendario ? "★" : num(p);
     const mini = document.createElement("div"); mini.className = "mini";
+    mini.appendChild(dibujoDe(p));                // bloqueado: se ve como silueta
+    if (p.imagen && ok) mini.classList.add("con-imagen");
     const nombre = document.createElement("div"); nombre.className = "nombre";
+    nombre.textContent = ok ? p.nombre : "???";
+    b.append(n, mini, nombre);
     if (ok) {
-      mini.appendChild(dibujoDe(p));
-      if (p.imagen) mini.classList.add("con-imagen");
-      nombre.textContent = p.nombre;
+      const t = document.createElement("div"); t.className = "tipos"; t.appendChild(chipsTipo(p.tipo, 2));
+      b.appendChild(t);
       b.addEventListener("click", () => abrirFicha(p, false));
     } else {
-      mini.textContent = p.legendario ? "★" : "?";
-      nombre.textContent = "???";
       b.disabled = true;
-    }
-    b.append(n, mini, nombre);
-    if (p.legendario) {
-      const e = document.createElement("span"); e.className = "etiqueta-leg"; e.textContent = "LEGENDARIO";
-      b.appendChild(e);
-    }
-    const pista = p.legendario
-      ? (completo() ? "¡Apunta la Poké-Cámara al QR grande de la puerta!" : "Atrapa a los " + LISTA.length + " Pokémon… y algo pasará.")
-      : p.pista;
-    if (!ok && pista) {
-      const s = document.createElement("span"); s.className = "pista"; s.textContent = "Pista: " + pista;
-      b.appendChild(s);
+      const pista = p.legendario
+        ? (completo() ? "¡Apunta la Poké-Cámara al QR grande de la puerta!" : "Atrapa a los " + LISTA.length + " Pokémon… y algo pasará.")
+        : p.pista;
+      if (pista) {
+        const s = document.createElement("span"); s.className = "pista"; s.textContent = "Pista: " + pista;
+        b.appendChild(s);
+      }
     }
     return b;
   }
@@ -272,8 +416,8 @@
   function pintarPokedex() {
     const grid = $("#grid");
     grid.innerHTML = "";
-    LISTA.forEach((p) => grid.appendChild(tarjeta(p)));
-    if (LEG) grid.appendChild(tarjeta(LEG));
+    LISTA.forEach((p, i) => grid.appendChild(tarjeta(p, i)));
+    if (LEG) grid.appendChild(tarjeta(LEG, LISTA.length));
     actualizarProgreso();
   }
 
@@ -287,7 +431,6 @@
     pantalla = id;
     $$(".pantalla").forEach((s) => s.classList.toggle("activa", s.id === id));
     document.body.dataset.pantalla = id;
-    document.body.classList.toggle("en-camara", id === "camara");
     FX.poca(id === "camara" ? 25 : id === "foto" ? 0 : 70);
     if (id === "pokedex") pintarPokedex();
     if (id === "medalla") prepararMedalla();
@@ -308,7 +451,7 @@
   function errorCamara(e) {
     const n = e && e.name;
     if (n === "SinSoporte") return "📵 Este navegador no deja usar la cámara aquí. Abre la página en <b>Chrome o Safari</b> " +
-      "(desde el enlace https). También puedes escanear los adornos con la cámara normal de tu celular.";
+      "(desde el enlace https). También puedes escanear las esferas con la cámara normal de tu celular.";
     if (n === "NotAllowedError") return "🔒 Necesitamos permiso para usar la cámara. Toca el ícono del candado o de “aA” " +
       "en la barra de direcciones, permite la <b>cámara</b> y vuelve a intentarlo.";
     if (n === "NotFoundError") return "📵 No encontramos ninguna cámara en este dispositivo.";
@@ -353,6 +496,7 @@
     video.srcObject = flujo;
     try { await video.play(); } catch (e) {}
     ir("camara");
+    soltarMira();
     hudInicial();
     activo = true;
     ultimaDeteccion = performance.now();
@@ -407,7 +551,7 @@
     if (u.searchParams.get("p")) return false;
     const bases = [new URL("./", location.href)];
     if (CFG.urlSitio) { try { bases.push(new URL(CFG.urlSitio.replace(/\/?$/, "/"))); } catch (e) {} }
-    return bases.some((b) => u.host === b.host && u.pathname.startsWith(b.pathname));
+    return bases.some((b) => u.host === b.host && u.pathname.toLowerCase().startsWith(b.pathname.toLowerCase()));
   }
 
   // Convierte coordenadas del video a coordenadas de la pantalla (el video usa object-fit: cover)
@@ -417,14 +561,18 @@
     const s = Math.max(r.width / vw, r.height / vh);
     const ox = r.left + (r.width - vw * s) / 2, oy = r.top + (r.height - vh * s) / 2;
     const P = puntos.map((p) => ({ x: ox + p.x * s, y: oy + p.y * s }));
-    const cx = P.reduce((a, p) => a + p.x, 0) / P.length;
-    const cy = P.reduce((a, p) => a + p.y, 0) / P.length;
+    const xs = P.map((p) => p.x), ys = P.map((p) => p.y);
     let lado = 0;
     for (let i = 0; i < P.length; i++) {
       const a = P[i], b = P[(i + 1) % P.length];
       lado += Math.hypot(a.x - b.x, a.y - b.y);
     }
-    return { x: cx, y: cy, lado: lado / P.length };
+    return {
+      x: xs.reduce((a, v) => a + v, 0) / P.length,
+      y: ys.reduce((a, v) => a + v, 0) / P.length,
+      lado: lado / P.length,
+      caja: Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)),
+    };
   }
 
   function bucle(ts) {
@@ -437,6 +585,21 @@
   }
 
   const fichaAbierta = () => !$("#ficha").classList.contains("oculto");
+
+  // La mira "se engancha" al código encontrado
+  function fijarMira(pos) {
+    const m = $("#mira");
+    m.classList.add("fijada");
+    const lado = Math.max(90, pos.caja * 1.3);
+    m.style.left = pos.x + "px";
+    m.style.top = pos.y + "px";
+    m.style.width = m.style.height = lado + "px";
+  }
+  function soltarMira() {
+    const m = $("#mira");
+    m.classList.remove("fijada", "con-sprite");
+    m.style.left = m.style.top = m.style.width = m.style.height = "";
+  }
 
   function procesar(res) {
     if (!activo || capturando || fichaAbierta()) return;
@@ -451,39 +614,42 @@
         ultimoMensaje = ahora;
         hud(esEntrada(res.texto) && LEG
           ? "¡Ese es el QR de entrada! 😄 Primero atrapa a los " + LISTA.length + " Pokémon escondidos 👀"
-          : "¡Ese es el código de entrada! 😄 Ahora busca los adornos escondidos 👀");
+          : "¡Ese es el código de entrada! 😄 Ahora busca las esferas escondidas 👀");
       }
     }
 
     if (!p) {
       if (ahora - ultimaDeteccion > 700) {
-        $("#mira").classList.remove("encontrado");
+        soltarMira();
         if (!encuentroActual) ocultarAR();
       }
       if (ahora - ultimaDeteccion > 9000 && ahora - ultimoMensaje > 9000) {
         ultimoMensaje = ahora;
         hud(faltaLegendario() ? "⭐ Apunta al QR GRANDE de la puerta" :
-            "Acércate a los adornos: cada Pokémon tiene un código escondido 👀");
+            "Acércate a las esferas: cada Pokémon tiene un código escondido 👀");
       }
       return;
     }
 
     ultimaDeteccion = ahora;
     const pos = aPantalla(res.puntos);
-    $("#mira").classList.add("encontrado");
+    fijarMira(pos);
 
     if (encuentroActual && encuentroActual !== p) return; // terminando otro encuentro
     const lim = Math.min(innerWidth, innerHeight);
-    const tam = p.legendario ? limitar(pos.lado * 1.8, 190, lim * 0.8) : limitar(pos.lado * 1.5, 110, lim * 0.6);
+    const tam = p.legendario ? limitar(pos.lado * 1.8, 190, lim * 0.78) : limitar(pos.lado * 1.5, 120, lim * 0.6);
     moverAR(pos.x, pos.y - tam * 0.15, tam);
 
     if (mostrando !== p.id) {
-      mostrarPokemon(p);
       if (esAtrapado(p)) {
+        mostrarPokemon(p);
         Sonido.yaAtrapado();
         burbuja(p.legendario ? "¡Gracias por salvar la Navidad! ❄️" : "¡Feliz Navidad! 🎄 Ya estoy en tu Pokédex");
         hud(p.nombre + " ya está en tu Pokédex ✅");
+      } else if (p.legendario) {
+        invocarLegendario(p);
       } else {
+        mostrarPokemon(p);
         abrirEncuentro(p);
       }
     }
@@ -491,7 +657,7 @@
 
   function hud(t) { $("#hud-texto").textContent = t; }
   function hudInicial() {
-    hud(faltaLegendario() ? "⭐ ¡Apunta al QR GRANDE de la puerta!" : "Apunta a un adorno de la puerta 🎄");
+    hud(faltaLegendario() ? "⭐ ¡Apunta al QR GRANDE de la puerta!" : "Apunta a una esfera de la puerta 🎄");
   }
 
   /* ---------------- El Pokémon en "realidad aumentada" ---------------- */
@@ -512,7 +678,7 @@
     if (arVisible) {
       const m = 12, t = arPos.tam;
       const x = limitar(arPos.x, m + t / 2, innerWidth - m - t / 2);
-      const y = limitar(arPos.y, t * 0.9, innerHeight - t * 0.6);
+      const y = limitar(arPos.y, t * 0.9, innerHeight - t * 0.75);
       ar.style.width = ar.style.height = t + "px";
       ar.style.setProperty("--tam", t + "px");
       ar.style.transform = `translate(${x - t / 2}px, ${y - t / 2}px)`;
@@ -527,21 +693,29 @@
     cuerpo.appendChild(dibujoDe(p));
     cuerpo.classList.toggle("con-imagen", !!p.imagen);
     ar.classList.toggle("legendario", !!p.legendario);
-    ar.style.setProperty("--color", p.color);
+    pintarColor(ar, p);
+    $("#placa-nombre").textContent = p.nombre;
+    const pt = $("#placa-tipos");
+    pt.innerHTML = "";
+    pt.appendChild(chipsTipo(p.tipo, 1));
     $("#burbuja").classList.add("oculto");
-    ar.classList.remove("oculto");
+    ar.classList.remove("oculto", "absorbido");
     arVisible = true;
+    $("#mira").classList.add("con-sprite");
     sprite.getAnimations().forEach((a) => a.cancel());
-    sprite.classList.remove("aparece");
-    void sprite.offsetWidth;
-    sprite.classList.add("aparece");
+    ar.classList.remove("materializa");
+    void ar.offsetWidth;
+    ar.classList.add("materializa");
+    setTimeout(() => chispas(arPos.vx || arMeta.x, arPos.vy || arMeta.y, 16, p.legendario ? "#7FD8FF" : p.color, arPos.tam * 0.9), 280);
     vibrar(60);
   }
 
   function ocultarAR() {
     ar.classList.add("oculto");
+    ar.classList.remove("materializa");
     arVisible = false;
     mostrando = null;
+    $("#mira").classList.remove("con-sprite");
   }
 
   function burbuja(t) {
@@ -550,48 +724,77 @@
     b.classList.remove("oculto");
   }
 
-  /* ---------------- Encuentro y captura ---------------- */
-  let encuentroActual = null, capturando = false, sinCamara = false;
+  /* ---------------- Encuentro ---------------- */
+  let encuentroActual = null, capturando = false, sinCamara = false, turnoCine = 0;
 
   function abrirEncuentro(p, desdeEnlace = false) {
     encuentroActual = p;
     sinCamara = desdeEnlace;
-    const t = $("#enc-texto");
-    t.innerHTML = "";
-    const nombre = Object.assign(document.createElement("b"), { textContent: p.nombre });
-    if (p.legendario) {
-      eventoLegendario();
-      t.append("¡¡", nombre, ", el Pokémon LEGENDARIO, apareció!!");
-      $("#btn-lanzar").textContent = "🟣 ¡Lanzar Master Ball!";
-    } else {
-      Sonido.aparece();
-      t.append("¡Un ", nombre, " salvaje apareció!");
-      $("#btn-lanzar").textContent = "🔴 ¡Lanzar Pokébola!";
-    }
-    t.classList.toggle("leg", !!p.legendario);
-    $("#encuentro").classList.toggle("leg", !!p.legendario);
-    $("#encuentro").classList.remove("oculto");
+    $("#enc-sobre").textContent = p.legendario ? "¡Un Pokémon LEGENDARIO apareció!" : "¡Un Pokémon salvaje apareció!";
+    $("#enc-nombre").textContent = p.nombre;
+    const et = $("#enc-tipos");
+    et.innerHTML = "";
+    et.appendChild(chipsTipo(p.tipo));
+    $("#btn-lanzar-texto").textContent = p.legendario ? "¡Lanzar Master Ball!" : "¡Lanzar Pokébola!";
+    $("#btn-lanzar .pb").classList.toggle("master", !!p.legendario);
+    const hoja = $("#encuentro");
+    hoja.classList.toggle("leg", !!p.legendario);
+    hoja.classList.remove("oculto");
+    hoja.style.animation = "none"; void hoja.offsetWidth; hoja.style.animation = "";
     document.body.classList.add("con-encuentro");
     $("#btn-huir").textContent = desdeEnlace ? "Ahora no" : "Seguir buscando";
+    if (!p.legendario) Sonido.aparece();
   }
 
-  function eventoLegendario() {
+  // Cinemática del legendario: franjas de cine, ventisca, temblor… y aparece
+  async function invocarLegendario(p) {
+    const turno = ++turnoCine;
+    encuentroActual = p;
+    mostrando = p.id;
+    const cine = $("#cine"), texto = $("#cine-texto");
+    const sigue = () => turno === turnoCine && pantalla === "camara";
+    texto.textContent = "";
+    cine.classList.remove("oculto", "saliendo", "revelado");
+    cine.querySelectorAll(".cine-oscuro, .cine-aurora").forEach((el) => el.getAnimations().forEach((a) => a.id === "revelar" && a.cancel()));
+    document.body.classList.add("con-encuentro");
     Sonido.legendario();
-    FX.ventisca(4500);
-    vibrar([120, 60, 120, 60, 400]);
-    const d = document.createElement("div");
-    d.className = "destello-pantalla";
-    document.body.appendChild(d);
-    d.animate([{ opacity: 0 }, { opacity: 1, offset: 0.15 }, { opacity: 0 }], { duration: 900 }).finished.then(() => d.remove());
-    $("#camara").animate([
-      { transform: "translate(0,0)" }, { transform: "translate(-8px,4px)" }, { transform: "translate(7px,-5px)" },
-      { transform: "translate(-6px,-3px)" }, { transform: "translate(5px,6px)" }, { transform: "translate(0,0)" },
-    ], { duration: 120, iterations: 6 });
-    mensajeGrande("¡LEGENDARIO!");
-    setTimeout(() => { if (!capturando) $("#mensaje-grande").classList.add("oculto"); }, 2200);
+    FX.ventisca(5500);
+    vibrar([150, 80, 150, 80, 400]);
+    temblor($("#camara"), 9);
+    await espera(500);
+    for (const ch of "Algo se acerca…") {
+      if (!sigue()) return;
+      texto.textContent += ch;
+      await espera(60);
+    }
+    await espera(800);
+    if (!sigue()) return;
+    destelloPantalla(800);
+    texto.textContent = "¡Pokémon legendario!";
+    cine.classList.add("revelado");
+    cine.querySelectorAll(".cine-oscuro, .cine-aurora").forEach((el) => {
+      const a = el.animate([{ opacity: 1 }, { opacity: el.classList.contains("cine-oscuro") ? 0.3 : 0.45 }],
+        { duration: 700, easing: "ease-out", fill: "forwards" });
+      a.id = "revelar";
+    });
+    mostrarPokemon(p);
+    chispas(arPos.vx || arMeta.x, arPos.vy || arMeta.y, 26, "#7FD8FF", 200);
+    await espera(1900);
+    if (!sigue()) return;
+    cine.classList.add("saliendo");
+    await espera(600);
+    if (!sigue()) return;
+    cine.classList.add("oculto");
+    abrirEncuentro(p);
+  }
+
+  function cerrarCine() {
+    turnoCine++;
+    $("#cine").classList.add("oculto");
   }
 
   function cerrarEncuentro() {
+    cerrarCine();
     $("#encuentro").classList.add("oculto");
     $("#fondo-encuentro").classList.add("oculto");
     $("#mensaje-grande").classList.add("oculto");
@@ -602,8 +805,7 @@
     hudInicial();
   }
 
-  const T = (x, y, extra = "") => `translate(${x}px, ${y}px) translate(-50%, -50%) ${extra}`;
-
+  /* ---------------- ¡Lanzar la Pokébola! ---------------- */
   async function lanzar() {
     const p = encuentroActual;
     if (!p || capturando) return;
@@ -613,57 +815,102 @@
     $("#burbuja").classList.add("oculto");
     $("#mensaje-grande").classList.add("oculto");
 
+    const tam = arPos.tam || 160;
     const tx = arPos.vx || innerWidth / 2, ty = arPos.vy || innerHeight / 2;
-    const sx = innerWidth / 2, sy = innerHeight + 50;
-    const bola = document.createElement("div");
-    bola.className = "bola-lanzada" + (p.legendario ? " master" : "");
-    document.body.appendChild(bola);
+    const sx = innerWidth / 2, sy = innerHeight + 60;
+    const bx = tx, byAire = Math.max(70, ty - tam * 0.62);
+    const cont = document.createElement("div");
+    cont.className = "bola-vuelo";
+    const pb = nuevaPB(p.legendario ? "master" : "");
+    cont.appendChild(pb);
+    document.body.appendChild(cont);
 
-    // 1) Lanzar la Pokébola en arco
+    // 1) Vuelo en arco, girando y con estela
     Sonido.lanzar();
-    await bola.animate([
-      { transform: T(sx, sy, "rotate(0deg) scale(1.5)") },
-      { transform: T((sx + tx) / 2, Math.min(sy, ty) - 140, "rotate(400deg) scale(1.15)"), offset: 0.55 },
-      { transform: T(tx, ty, "rotate(720deg) scale(1)") },
-    ], { duration: 650, easing: "ease-out", fill: "forwards" }).finished;
+    await new Promise((listo) => {
+      const t0 = performance.now(), dur = 720;
+      (function paso(ts) {
+        const t = Math.min(1, (ts - t0) / dur), e = 1 - Math.pow(1 - t, 2);
+        const x = sx + (bx - sx) * e;
+        const y = sy + (byAire - sy) * e - Math.sin(Math.PI * e) * 170;
+        cont.style.transform = T(x, y, `rotate(${1080 * e}deg) scale(${1.6 - 0.6 * e})`);
+        if (!REDUCIDO && Math.random() < 0.8) estela(x, y);
+        if (t < 1) requestAnimationFrame(paso); else listo();
+      })(t0);
+    });
 
-    // 2) El Pokémon se convierte en luz y entra a la bola
-    vibrar(40);
+    // 2) Golpe, rebote y se abre
+    Sonido.impacto();
+    vibrar(30);
+    const by2 = byAire - 28;
+    await cont.animate([{ transform: T(bx, byAire) }, { transform: T(bx, by2) }],
+      { duration: 200, easing: "ease-out", fill: "forwards" }).finished;
+    pb.classList.add("abierta");
+    chispas(bx, by2, 10, "#ffffff", 70);
+
+    // 3) Rayo rojo: el Pokémon se vuelve luz y entra a la bola
+    Sonido.absorber();
+    const rayo = document.createElement("div");
+    rayo.className = "rayo";
+    const largo = Math.hypot(tx - bx, ty - by2), ang = (Math.atan2(ty - by2, tx - bx) * 180) / Math.PI;
+    rayo.style.width = largo + "px";
+    rayo.style.transform = `translate(${bx}px, ${by2}px) rotate(${ang}deg)`;
+    document.body.appendChild(rayo);
+    rayo.animate([{ opacity: 0 }, { opacity: 1, offset: 0.12 }, { opacity: 0.5, offset: 0.25 }, { opacity: 1, offset: 0.4 },
+      { opacity: 1, offset: 0.85 }, { opacity: 0 }], { duration: 760, fill: "both" });
+    ar.classList.add("absorbido");
+    const rojo = "brightness(.8) sepia(1) saturate(7) hue-rotate(-38deg) brightness(1.5)";
     await sprite.animate([
-      { transform: "scale(1)", filter: "brightness(1)", opacity: 1 },
-      { transform: "scale(1.15)", filter: "brightness(3)", opacity: 1, offset: 0.3 },
-      { transform: "scale(0.05)", filter: "brightness(4)", opacity: 0 },
-    ], { duration: 450, easing: "ease-in", fill: "forwards" }).finished;
+      { transform: "translate(0, 0) scale(1)", filter: "none", opacity: 1 },
+      { transform: "translate(0, 0) scale(1.06)", filter: rojo, opacity: 1, offset: 0.35 },
+      { transform: `translate(${bx - tx}px, ${by2 - ty}px) scale(.04)`, filter: rojo, opacity: 0.2 },
+    ], { duration: 760, easing: "cubic-bezier(.55,0,.8,.45)", fill: "forwards" }).finished;
+    rayo.remove();
     ar.classList.add("oculto");
     arVisible = false;
+    pb.classList.remove("abierta");
 
-    // 3) La bola cae y se menea tres veces
-    const by = Math.min(ty + 50, innerHeight - 140);
-    await bola.animate([
-      { transform: T(tx, ty, "rotate(720deg)") },
-      { transform: T(tx, by, "rotate(720deg)"), offset: 0.6 },
-      { transform: T(tx, by - 18, "rotate(720deg)"), offset: 0.8 },
-      { transform: T(tx, by, "rotate(720deg)") },
-    ], { duration: 500, easing: "ease-in", fill: "forwards" }).finished;
+    // 4) Cae al suelo y rebota
+    const suelo = Math.min(ty + tam * 0.42, innerHeight - 130);
+    const sombra = document.createElement("div");
+    sombra.className = "suelo-sombra";
+    document.body.appendChild(sombra);
+    sombra.animate([
+      { transform: `translate(${bx}px, ${suelo + 28}px) scale(.3)`, opacity: 0.2 },
+      { transform: `translate(${bx}px, ${suelo + 28}px) scale(1)`, opacity: 1 },
+    ], { duration: 420, fill: "both" });
+    await cont.animate([
+      { transform: T(bx, by2), easing: "cubic-bezier(.5,0,1,.5)" },
+      { transform: T(bx, suelo), offset: 0.55, easing: "cubic-bezier(0,.5,.5,1)" },
+      { transform: T(bx, suelo - 34), offset: 0.75, easing: "cubic-bezier(.5,0,1,.5)" },
+      { transform: T(bx, suelo), offset: 0.9, easing: "cubic-bezier(0,.5,.5,1)" },
+      { transform: T(bx, suelo - 8), offset: 0.95 },
+      { transform: T(bx, suelo) },
+    ], { duration: 680, fill: "forwards" }).finished;
+    Sonido.rebote();
+
+    // 5) Se menea tres veces…
+    pb.style.transformOrigin = "50% 88%";
     for (let i = 0; i < 3; i++) {
-      await espera(280);
+      await espera(i === 0 ? 380 : 440);
+      pb.classList.add("brilla");
       Sonido.meneo();
       vibrar(25);
-      await bola.animate([
-        { transform: T(tx, by, "rotate(0deg)") },
-        { transform: T(tx, by, "rotate(-28deg)") },
-        { transform: T(tx, by, "rotate(24deg)") },
-        { transform: T(tx, by, "rotate(0deg)") },
-      ], { duration: 420, easing: "ease-in-out", fill: "forwards" }).finished;
+      await pb.animate([
+        { transform: "rotate(0)" }, { transform: "rotate(-26deg)" }, { transform: "rotate(22deg)" },
+        { transform: "rotate(-8deg)" }, { transform: "rotate(0)" },
+      ], { duration: 540, easing: "ease-in-out" }).finished;
+      pb.classList.remove("brilla");
     }
 
-    // 4) ¡Atrapado!
-    await espera(200);
-    bola.classList.add("cerrada");
+    // 6) ¡Clic! Atrapado
+    await espera(320);
+    pb.classList.add("cerrada");
     Sonido.atrapado();
-    vibrar([60, 60, 120]);
-    destellos(tx, by);
-    FX.confeti(tx, by, 140);
+    vibrar([60, 60, 140]);
+    estrellasVuelan(bx, suelo);
+    chispas(bx, suelo, 18, "#FFCB45", 140);
+    FX.confeti(bx, suelo, 150);
     const nuevo = !esAtrapado(p);
     if (nuevo) {
       if (p.legendario) estado.legendario = true; else estado.atrapados.push(p.id);
@@ -674,13 +921,14 @@
       mensajeGrande("¡Salvaste la Navidad!");
       setTimeout(() => FX.confeti(innerWidth * 0.2, innerHeight * 0.3, 120), 400);
       setTimeout(() => FX.confeti(innerWidth * 0.8, innerHeight * 0.3, 120), 800);
-      await espera(2400);
+      await espera(2500);
     } else {
       mensajeGrande("¡Atrapado!");
-      await espera(1300);
+      await espera(1500);
     }
-    bola.animate([{ opacity: 1 }, { opacity: 0, transform: T(tx, by, "scale(.3)") }], { duration: 250, fill: "forwards" })
-      .finished.then(() => bola.remove());
+    cont.animate([{ opacity: 1 }, { opacity: 0, transform: T(bx, suelo, "scale(.3)") }], { duration: 260, fill: "forwards" })
+      .finished.then(() => cont.remove());
+    sombra.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, fill: "forwards" }).finished.then(() => sombra.remove());
     $("#mensaje-grande").classList.add("oculto");
 
     $("#fondo-encuentro").classList.add("oculto");
@@ -692,51 +940,54 @@
     abrirFicha(p, nuevo);
   }
 
-  function destellos(x, y) {
-    const simbolos = ["✨", "⭐", "❄️", "✨", "⭐", "🎄"];
-    simbolos.forEach((s, i) => {
-      const d = document.createElement("span");
-      d.className = "destello";
-      d.textContent = s;
-      document.body.appendChild(d);
-      const a = (i / simbolos.length) * Math.PI * 2 - Math.PI / 2;
-      d.animate([
-        { transform: T(x, y, "scale(.3)"), opacity: 1 },
-        { transform: T(x + Math.cos(a) * 90, y + Math.sin(a) * 90, "scale(1.3)"), opacity: 1, offset: 0.6 },
-        { transform: T(x + Math.cos(a) * 120, y + Math.sin(a) * 120, "scale(.6)"), opacity: 0 },
-      ], { duration: 1000, easing: "ease-out", fill: "forwards" }).finished.then(() => d.remove());
-    });
-  }
-
-  function mensajeGrande(t) {
-    const m = $("#mensaje-grande");
-    m.textContent = t;
-    m.classList.remove("oculto");
-    m.style.animation = "none"; void m.offsetWidth; m.style.animation = "";
-  }
-
-  /* ---------------- Ficha de Pokédex ---------------- */
+  /* ---------------- Ficha: el aparato Pokédex ---------------- */
   let accionFicha = null;
   function abrirFicha(p, nuevo) {
-    $("#ficha-caja").classList.toggle("legendaria", !!p.legendario);
-    $("#ficha-caja").style.setProperty("--color", p.color);
-    $("#ficha-arriba").style.setProperty("--color", p.color);
+    const caja = $("#ficha-caja");
+    caja.classList.toggle("legendaria", !!p.legendario);
+    pintarColor(caja, p);
     $("#ficha-num").textContent = num(p);
     const img = $("#ficha-img"); img.innerHTML = ""; img.appendChild(dibujoDe(p));
     $("#ficha-nombre").textContent = p.nombre;
-    $("#ficha-tipo").textContent = p.tipo;
+    const ft = $("#ficha-tipos"); ft.innerHTML = ""; ft.appendChild(chipsTipo(p.tipo));
     $("#ficha-desc").textContent = p.descripcion;
     $("#ficha-nuevo").classList.toggle("oculto", !nuevo);
 
+    // Estadísticas con barras que se llenan
+    const st = $("#ficha-stats");
+    st.innerHTML = "";
+    const barras = [];
+    stats(p).forEach(([nombre, valor]) => {
+      const fila = document.createElement("div"); fila.className = "stat";
+      const n = document.createElement("span"); n.textContent = nombre;
+      const b = document.createElement("span"); b.className = "barra";
+      const i = document.createElement("i"); b.appendChild(i);
+      const v = document.createElement("span"); v.className = "valor"; v.textContent = "0";
+      fila.append(n, b, v);
+      st.appendChild(fila);
+      barras.push([i, v, valor]);
+    });
+    setTimeout(() => {
+      barras.forEach(([i, v, valor]) => {
+        i.style.width = valor + "%";
+        const t0 = performance.now();
+        (function contar(ts) {
+          const k = Math.min(1, (ts - t0) / 1000);
+          v.textContent = Math.round(valor * (1 - Math.pow(1 - k, 3)));
+          if (k < 1) requestAnimationFrame(contar);
+        })(t0);
+      });
+    }, 350);
+
     // ¿Qué sigue? Buscar al legendario, recibir la medalla o seguir buscando
-    const aviso = $("#ficha-aviso"), accion = $("#ficha-accion");
-    aviso.classList.add("oculto");
+    const avisoF = $("#ficha-aviso"), accion = $("#ficha-accion");
+    avisoF.classList.add("oculto");
     accion.classList.add("oculto");
     accionFicha = null;
     if (nuevo && !p.legendario && faltaLegendario()) {
-      aviso.textContent = "🌨️ ¡Completaste la Pokédex! Pero… la puerta empezó a temblar. " +
-                          "Apunta la Poké-Cámara al QR GRANDE de la puerta.";
-      aviso.classList.remove("oculto");
+      avisoF.textContent = "🌨️ ¡Completaste la Pokédex! Pero… la puerta empezó a temblar. " +
+                           "Apunta la Poké-Cámara al QR GRANDE de la puerta.";
+      avisoF.classList.remove("oculto");
       accion.textContent = "⭐ ¡Buscar al legendario!";
       accionFicha = buscarLegendario;
     } else if (nuevo && misionCompleta()) {
@@ -746,13 +997,21 @@
     if (accionFicha) accion.classList.remove("oculto");
     $("#ficha-cerrar").textContent = accionFicha ? "Después" : (pantalla === "camara" ? "Seguir buscando" : "Cerrar");
     $("#ficha").classList.remove("oculto");
+    $("#ficha-caja").scrollTop = 0;
 
+    // La lente azul parpadea mientras la Pokédex "habla"
+    const lente = $("#ficha-lente");
     if (nuevo) {
-      Voz.decir(p.nombre + ". " + (p.legendario ? "Pokémon legendario. " : "Pokémon tipo " + p.tipo + ". ") + p.descripcion);
+      Sonido.pokedex();
+      lente.classList.add("hablando");
+      const texto = p.nombre + ". " + (p.legendario ? "Pokémon legendario. " : "Pokémon tipo " + p.tipo + ". ") + p.descripcion;
+      const hablo = Voz.decir(texto, () => lente.classList.add("hablando"), () => lente.classList.remove("hablando"));
+      if (!hablo) setTimeout(() => lente.classList.remove("hablando"), 1500);
     }
   }
   function cerrarFicha() {
     Voz.callar();
+    $("#ficha-lente").classList.remove("hablando");
     $("#ficha").classList.add("oculto");
     if (pantalla === "pokedex") pintarPokedex();
     hudInicial();
@@ -765,6 +1024,7 @@
   /* ---------------- Medalla ---------------- */
   function prepararMedalla() {
     if (!completo()) { ir("pokedex"); return; }
+    $("#moneda-atras").textContent = LEG && estado.legendario ? LEG.emoji : "🎄";
     if (estado.nombre) mostrarCertificado(false);
     else {
       $("#form-nombre").classList.remove("oculto");
@@ -796,8 +1056,7 @@
     const W = 1080, H = 1350;
     lz.width = W; lz.height = H;
     const vid = $("#foto-video");
-    const FUENTE = '"Arial Rounded MT Bold", "Nunito", "Trebuchet MS", system-ui, sans-serif, ' +
-                   '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji"';
+    const FUENTE = '"Fredoka", "Nunito", system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji"';
     let flujoF = null, frente = true, corriendo = false, url = null, blob = null, contando = false;
     const imgs = {};
     LISTA.concat(LEG ? [LEG] : []).forEach((p) => { if (p.imagen) { const i = new Image(); i.src = p.imagen; imgs[p.id] = i; } });
@@ -809,7 +1068,7 @@
       const c = document.createElement("canvas"); c.width = c.height = 48;
       const g = c.getContext("2d");
       g.fillStyle = "#fff"; g.fillRect(0, 0, 48, 48);
-      g.fillStyle = "#D7263D";
+      g.fillStyle = "#E3263C";
       for (let k = -48; k < 96; k += 24) {
         g.beginPath(); g.moveTo(k, 0); g.lineTo(k + 12, 0); g.lineTo(k + 12 - 48, 48); g.lineTo(k - 48, 48); g.fill();
       }
@@ -826,7 +1085,7 @@
       cx.closePath();
     }
 
-    function texto(t, x, y, tam, color, maxW, peso = 900, borde = null) {
+    function texto(t, x, y, tam, color, maxW, peso = 700, borde = null) {
       let s = tam;
       cx.font = `${peso} ${s}px ${FUENTE}`;
       while (cx.measureText(t).width > maxW && s > 18) { s -= 2; cx.font = `${peso} ${s}px ${FUENTE}`; }
@@ -838,15 +1097,15 @@
 
     function insignia(p, x, y, r, dorada) {
       cx.save();
-      cx.shadowColor = dorada ? "#FFC93C" : "rgba(0,0,0,.45)";
+      cx.shadowColor = dorada ? "#FFCB45" : "rgba(0,0,0,.45)";
       cx.shadowBlur = dorada ? 40 : 16;
       const g = cx.createRadialGradient(x - r * 0.3, y - r * 0.35, r * 0.1, x, y, r);
-      g.addColorStop(0, "rgba(255,255,255,.95)"); g.addColorStop(0.6, p.color); g.addColorStop(1, p.color);
+      g.addColorStop(0, "rgba(255,255,255,.95)"); g.addColorStop(0.6, p.color); g.addColorStop(1, oscuro(p.color));
       cx.fillStyle = g;
       cx.beginPath(); cx.arc(x, y, r, 0, Math.PI * 2); cx.fill();
       cx.shadowBlur = 0;
       cx.lineWidth = dorada ? 12 : 8;
-      cx.strokeStyle = dorada ? "#FFC93C" : "#fff";
+      cx.strokeStyle = dorada ? "#FFCB45" : "#fff";
       cx.stroke();
       const im = imgs[p.id];
       if (im && im.complete && im.naturalWidth) {
@@ -862,7 +1121,7 @@
 
     function pintar(ts = 0) {
       // Fondo: la cámara (en espejo si es la frontal)
-      cx.fillStyle = "#0E4D3A"; cx.fillRect(0, 0, W, H);
+      cx.fillStyle = "#141b4d"; cx.fillRect(0, 0, W, H);
       if (vid.readyState >= 2 && vid.videoWidth) {
         const s = Math.max(W / vid.videoWidth, H / vid.videoHeight);
         const dw = vid.videoWidth * s, dh = vid.videoHeight * s;
@@ -882,12 +1141,12 @@
 
       // Marco de bastón de caramelo + línea dorada
       cx.lineWidth = 44; cx.strokeStyle = patron; cx.strokeRect(22, 22, W - 44, H - 44);
-      cx.lineWidth = 8; cx.strokeStyle = "#FFC93C"; cx.strokeRect(48, 48, W - 96, H - 96);
+      cx.lineWidth = 8; cx.strokeStyle = "#FFCB45"; cx.strokeRect(48, 48, W - 96, H - 96);
 
       // Guirnalda de luces
       cx.lineWidth = 4; cx.strokeStyle = "#1d3a2c";
       cx.beginPath(); cx.moveTo(52, 205); cx.quadraticCurveTo(W / 2, 300, W - 52, 205); cx.stroke();
-      const colores = ["#ff4d4d", "#FFC93C", "#4FC3F7", "#5be37a", "#ff8fab"];
+      const colores = ["#ff4d4d", "#FFCB45", "#7FD8FF", "#5be37a", "#ff8fab"];
       for (let i = 0; i <= 14; i++) {
         const t = i / 14, x = (1 - t) * (1 - t) * 52 + 2 * (1 - t) * t * (W / 2) + t * t * (W - 52);
         const y = (1 - t) * (1 - t) * 205 + 2 * (1 - t) * t * 300 + t * t * 205;
@@ -904,13 +1163,13 @@
       cx.save();
       cx.shadowColor = "rgba(0,0,0,.4)"; cx.shadowBlur = 16;
       const gr = cx.createLinearGradient(0, 70, 0, 190);
-      gr.addColorStop(0, "#D7263D"); gr.addColorStop(1, "#9E1B2D");
+      gr.addColorStop(0, "#f0364c"); gr.addColorStop(1, "#a10f26");
       cx.fillStyle = gr;
       rectRedondo(W / 2 - 420, 72, 840, 120, 40); cx.fill();
       cx.restore();
       cx.lineWidth = 6; cx.strokeStyle = "#fff";
       rectRedondo(W / 2 - 420, 72, 840, 120, 40); cx.stroke();
-      texto(CFG.titulo, W / 2, 134, 66, "#FFC93C", 780, 900, "#1d3f7a");
+      texto(CFG.titulo, W / 2, 134, 66, "#FFCB45", 780, 700, "#7a0c1d");
 
       // El equipo: Pokémon atrapados a los lados y el legendario arriba
       const equipo = LISTA.filter((p) => atrapado(p.id));
@@ -926,11 +1185,11 @@
       cx.fillStyle = "#FFF8EE";
       rectRedondo(80, H - 270, W - 160, 190, 36); cx.fill();
       cx.restore();
-      cx.lineWidth = 6; cx.strokeStyle = "#E09B00";
+      cx.lineWidth = 6; cx.strokeStyle = "#F2A516";
       rectRedondo(80, H - 270, W - 160, 190, 36); cx.stroke();
-      texto("🏆 " + (estado.nombre || "Entrenador Pokémon"), W / 2, H - 220, 56, "#2a5db0", W - 240);
-      texto(estado.legendario ? "Maestro Pokémon Legendario" : "Maestro Pokémon Navideño", W / 2, H - 160, 38, "#D7263D", W - 240);
-      texto(CFG.salon + " · Navidad " + new Date().getFullYear(), W / 2, H - 112, 32, "#333", W - 240, 700);
+      texto("🏆 " + (estado.nombre || "Entrenador Pokémon"), W / 2, H - 220, 56, "#2a4fb0", W - 240);
+      texto(estado.legendario ? "Maestro Pokémon Legendario" : "Maestro Pokémon Navideño", W / 2, H - 160, 38, "#E3263C", W - 240, 600);
+      texto(CFG.salon + " · Navidad " + new Date().getFullYear(), W / 2, H - 112, 32, "#333", W - 240, 500);
     }
 
     function cuadro(ts) {
@@ -983,7 +1242,7 @@
         if (!contando) return;
         cuenta.textContent = n;
         cuenta.animate([{ transform: "scale(1.6)", opacity: 0 }, { transform: "scale(1)", opacity: 1 }], { duration: 300 });
-        Sonido.pip(false);
+        Sonido.pip();
         await espera(800);
       }
       if (!contando) return;
@@ -1042,9 +1301,56 @@
     const p = POR_ID[id];
     if (atrapado(id)) { abrirFicha(p, false); return; }
     $("#fondo-encuentro").classList.remove("oculto");
-    moverAR(innerWidth / 2, innerHeight * 0.4, Math.min(220, innerWidth * 0.55));
+    moverAR(innerWidth / 2, innerHeight * 0.38, Math.min(220, innerWidth * 0.55));
     mostrarPokemon(p);
     abrirEncuentro(p, true);
+  }
+
+  /* ---------------- Cielo, Pokébolas e intro ---------------- */
+  function prepararEscena() {
+    const gen = (n) => Array.from({ length: n }, () =>
+      `${(Math.random() * 100).toFixed(2)}vw ${(Math.random() * 72).toFixed(2)}vh 0 ${Math.random() < 0.15 ? 1 : 0}px ` +
+      `rgba(255,255,255,${(0.35 + Math.random() * 0.65).toFixed(2)})`).join(",");
+    $(".estrellas.e1").style.boxShadow = gen(70);
+    $(".estrellas.e2").style.boxShadow = gen(50);
+    $(".hero-pb").replaceWith(nuevaPB());
+    $("#btn-lanzar .pb-lugar").replaceWith(nuevaPB("pb-mini"));
+  }
+
+  function entradaHero() {
+    if (REDUCIDO) return;
+    Array.from($(".hero").children).forEach((el, i) => {
+      el.animate([{ opacity: 0, transform: "translateY(18px)" }, { opacity: 1, transform: "none" }],
+        { duration: 600, delay: 80 + i * 70, easing: "cubic-bezier(.2,.8,.2,1)", fill: "backwards" });
+    });
+  }
+
+  async function intro() {
+    let visto = false;
+    try { visto = sessionStorage.getItem("pokecam-intro") === "1"; } catch (e) {}
+    if (visto || REDUCIDO || new URLSearchParams(location.search).has("p")) { entradaHero(); return; }
+    try { sessionStorage.setItem("pokecam-intro", "1"); } catch (e) {}
+    const el = $("#intro");
+    const pb = nuevaPB();
+    el.querySelector(".intro-bola").replaceWith(pb);
+    el.classList.remove("oculto");
+    try {
+      await pb.animate([
+        { transform: "translateY(-70vh) rotate(-540deg)" },
+        { transform: "translateY(0) rotate(0)", offset: 0.75 },
+        { transform: "translateY(-16px)", offset: 0.88 },
+        { transform: "translateY(0)" },
+      ], { duration: 900, easing: "cubic-bezier(.3,.9,.4,1)", fill: "both" }).finished;
+      await pb.animate([{ transform: "rotate(0)" }, { transform: "rotate(-16deg)" }, { transform: "rotate(13deg)" }, { transform: "rotate(0)" }],
+        { duration: 520, easing: "ease-in-out" }).finished;
+      pb.classList.add("abierta");
+      await espera(120);
+      await el.querySelector(".intro-luz").animate([{ transform: "scale(0)" }, { transform: "scale(45)" }],
+        { duration: 520, easing: "cubic-bezier(.6,0,.9,.5)", fill: "forwards" }).finished;
+    } catch (e) {}
+    entradaHero();
+    await el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 450, fill: "forwards" }).finished;
+    el.remove();
   }
 
   /* ---------------- Botones ---------------- */
@@ -1098,10 +1404,12 @@
 
   /* ---------------- Inicio ---------------- */
   document.body.dataset.pantalla = "inicio";
+  prepararEscena();
   llenarTextos();
   pintarSonido();
   actualizarProgreso();
   prepararDetector();
+  intro();
   revisarEnlace();
 
   // Para pruebas desde la consola
