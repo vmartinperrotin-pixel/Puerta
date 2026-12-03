@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#D7263D">
+  <title>Poké-Cámara Navideña</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>">
+  <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+  <!-- Nieve y confeti -->
+  <canvas id="fx" aria-hidden="true"></canvas>
+
+  <!-- ================= PORTADA ================= -->
+  <section id="inicio" class="pantalla activa">
+    <div class="dex-barra">
+      <span class="led-grande"></span>
+      <span class="led rojo"></span><span class="led amarillo"></span><span class="led verde"></span>
+    </div>
+
+    <main class="portada">
+      <div class="bola-portada" aria-hidden="true">
+        <div class="gorro"></div><span class="pompon"></span>
+        <div class="bola"></div>
+      </div>
+
+      <h1 class="titulo" data-texto="titulo">Poké-Cámara Navideña</h1>
+      <p class="salon" data-texto="salon"></p>
+
+      <p class="intro">
+        Hay <b data-texto="total"></b> Pokémon navideños escondidos en nuestra puerta.
+        Activa la cámara y <b>apunta a los adornos</b> para hacerlos aparecer.
+      </p>
+
+      <button id="btn-camara" class="btn principal">📷 Activar Poké-Cámara</button>
+      <button class="btn secundario" data-ir="pokedex">📖 Mi Pokédex · <span class="progreso"></span></button>
+
+      <p id="aviso-camara" class="aviso oculto"></p>
+    </main>
+
+    <footer class="pie">Hecho con ❤️ por <span data-texto="salon"></span></footer>
+  </section>
+
+  <!-- ================= CÁMARA ================= -->
+  <section id="camara" class="pantalla">
+    <video id="video" playsinline muted autoplay></video>
+
+    <div class="hud-arriba">
+      <button class="btn-redondo" id="btn-salir" aria-label="Salir">✕</button>
+      <div class="contador">🎁 <span class="progreso"></span></div>
+      <button class="btn-redondo" data-ir="pokedex" aria-label="Pokédex">📖</button>
+    </div>
+
+    <div class="mira" id="mira" aria-hidden="true">
+      <i></i><i></i><i></i><i></i>
+      <div class="linea"></div>
+    </div>
+
+    <p class="hud-texto" id="hud-texto">Apunta a un adorno de la puerta 🎄</p>
+  </section>
+
+  <!-- ================= POKÉDEX ================= -->
+  <section id="pokedex" class="pantalla">
+    <div class="dex-barra">
+      <button class="btn-redondo claro" data-volver aria-label="Volver">←</button>
+      <h2>Pokédex Navideña</h2>
+      <span class="led-grande chico"></span>
+    </div>
+
+    <div class="dex-cuerpo">
+      <div class="barra-progreso"><div class="relleno" id="relleno"></div></div>
+      <p class="dex-sub"><span class="progreso"></span> Pokémon encontrados</p>
+
+      <div class="grid" id="grid"></div>
+
+      <button class="btn principal oculto" id="btn-ir-medalla" data-ir="medalla">🏅 ¡Recibir mi medalla!</button>
+      <button class="btn secundario" id="btn-seguir">📷 Seguir buscando</button>
+      <button class="btn texto" id="btn-reiniciar">Reiniciar progreso</button>
+    </div>
+  </section>
+
+  <!-- ================= MEDALLA ================= -->
+  <section id="medalla" class="pantalla">
+    <div class="dex-barra">
+      <button class="btn-redondo claro" data-ir="pokedex" aria-label="Volver">←</button>
+      <h2>¡Pokédex completa!</h2>
+      <span class="led-grande chico"></span>
+    </div>
+
+    <div class="medalla-cuerpo">
+      <div class="medalla" aria-hidden="true">
+        <div class="cinta izq"></div><div class="cinta der"></div>
+        <div class="disco"><span>⭐</span></div>
+      </div>
+
+      <form id="form-nombre" class="form-nombre">
+        <label for="nombre">Escribe tu nombre para tu medalla:</label>
+        <input id="nombre" maxlength="40" autocomplete="name" placeholder="Tu nombre">
+        <button class="btn principal" type="submit">✨ Grabar medalla</button>
+      </form>
+
+      <div class="certificado oculto" id="certificado">
+        <p class="cert-titulo">Medalla Navideña</p>
+        <p>Se otorga a</p>
+        <p class="cert-nombre" id="cert-nombre"></p>
+        <p>por encontrar a los <b data-texto="total"></b> Pokémon navideños escondidos en la puerta de
+          <b data-texto="salon"></b>.</p>
+        <p class="cert-rango">🏆 Rango: Maestro Pokémon Navideño</p>
+        <p class="cert-fecha" id="cert-fecha"></p>
+        <p class="cert-mensaje" data-texto="mensajeFinal"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CAPA DE REALIDAD AUMENTADA ================= -->
+  <div id="fondo-encuentro" class="fondo-encuentro oculto"></div>
+
+  <div id="ar" class="ar oculto" aria-hidden="true">
+    <div class="burbuja oculto" id="burbuja"></div>
+    <div class="sprite" id="sprite">
+      <div class="aura"></div>
+      <div class="cuerpo" id="sprite-cuerpo"></div>
+    </div>
+    <div class="sombra"></div>
+  </div>
+
+  <div id="encuentro" class="encuentro oculto" role="dialog" aria-live="polite">
+    <p class="enc-texto" id="enc-texto"></p>
+    <button class="btn principal" id="btn-lanzar">🔴 ¡Lanzar Pokébola!</button>
+    <button class="btn texto" id="btn-huir">Seguir buscando</button>
+  </div>
+
+  <p id="mensaje-grande" class="mensaje-grande oculto"></p>
+
+  <!-- ================= FICHA DE POKÉDEX ================= -->
+  <div id="ficha" class="modal oculto" role="dialog" aria-modal="true">
+    <div class="ficha">
+      <p class="ficha-nuevo oculto" id="ficha-nuevo">¡Nuevo registro!</p>
+      <div class="ficha-arriba" id="ficha-arriba">
+        <span class="ficha-num" id="ficha-num"></span>
+        <div class="ficha-img" id="ficha-img"></div>
+      </div>
+      <div class="ficha-info">
+        <h3 id="ficha-nombre"></h3>
+        <span class="ficha-tipo" id="ficha-tipo"></span>
+        <p id="ficha-desc"></p>
+      </div>
+      <button class="btn principal oculto" id="ficha-medalla">🏅 ¡Completaste la Pokédex! Recibir medalla</button>
+      <button class="btn secundario" id="ficha-cerrar">Seguir buscando</button>
+    </div>
+  </div>
+
+  <button id="btn-sonido" class="btn-sonido" aria-label="Sonido">🔊</button>
+
+  <script src="js/config.js"></script>
+  <script src="js/vendor/jsQR.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

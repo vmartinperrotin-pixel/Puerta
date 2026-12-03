@@ -1,0 +1,3 @@
+Pon aquí los dibujos de cada Pokémon (PNG con fondo transparente se ve mejor).
+Ejemplo: img/pikachu.png
+Luego, en js/config.js, escribe:  imagen: "img/pikachu.png"
