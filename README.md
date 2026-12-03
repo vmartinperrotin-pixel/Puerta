@@ -1,20 +1,22 @@
 # 🎄 Poké-Cámara Navideña
 
-Página interactiva para la puerta navideña con tema Pokémon.
-Los jueces escanean un QR, **activan la cámara del celular** y, cuando apuntan a los
-adornos de la puerta, **aparece un Pokémon navideño flotando encima** del adorno. Lo atrapan
-con una Pokébola, se guarda en su Pokédex y, al completarla, reciben una **medalla con su nombre**.
+Página interactiva para la puerta navideña con tema Pokémon: **"Misión: Salvar la Navidad"**.
 
-## ¿Cómo funciona?
+## La experiencia de los jueces
 
-1. En la puerta hay un **QR grande** ("¡Escanéame!") que abre la página.
-2. Escondidos en los adornos hay **QR pequeños**, uno por Pokémon.
-3. Con la Poké-Cámara, al apuntar a un QR pequeño, el Pokémon aparece encima, con sonido y vibración.
-4. Lo atrapan con la Pokébola (animación + confeti) y se registra en la Pokédex.
-5. Con todos los Pokémon atrapados reciben la **Medalla Navideña** con su nombre.
+1. **La historia**: los Pokémon navideños se escondieron en la puerta y sin ellos no hay Navidad.
+2. **Poké-Cámara**: escanean el QR grande, activan la cámara y apuntan a las **esferas navideñas**
+   de la puerta. Sobre cada esfera **aparece un Pokémon flotando**, con sonido y vibración.
+3. **¡Atrápalo!**: lanzan una Pokébola (vuela, se menea 3 veces, confeti) y
+   **la Pokédex lee en voz alta** la ficha del Pokémon, como en la serie.
+4. **⭐ El legendario**: al atrapar a los 6, la puerta "tiembla". Vuelven al **QR grande** y aparece
+   **Articuno gigante** en medio de una ventisca. Lo atrapan con una **Master Ball**: *"¡Salvaste la Navidad!"*
+5. **Medalla** con su nombre: *Maestro Pokémon Legendario*.
+6. **📸 Foto recuerdo**: una selfie con todos sus Pokémon, marco de bastón de caramelo, luces,
+   su nombre y el nombre del salón, lista para guardar o compartir.
 
-Si alguien no quiere dar permiso a la cámara, también puede escanear los QR pequeños con la
-cámara normal del celular: se abre la página y el Pokémon aparece igual.
+Si alguien no quiere dar permiso a la cámara, también puede escanear las esferas con la cámara
+normal del celular: se abre la página y el Pokémon aparece igual.
 
 ## Archivos
 
@@ -22,7 +24,7 @@ cámara normal del celular: se abre la página y el Pokémon aparece igual.
 |---|---|
 | `js/config.js` | ✏️ **El único que tienen que editar**: nombre del salón, Pokémon, textos y pistas |
 | `img/` | Aquí van sus dibujos de cada Pokémon (opcional) |
-| `imprimir.html` | Genera los QR para imprimir |
+| `imprimir.html` | Genera el QR grande y las esferas navideñas con QR para imprimir |
 | `index.html`, `css/`, `js/app.js` | La página (no hace falta tocarlos) |
 
 ## Pasos para dejarla lista
@@ -30,7 +32,9 @@ cámara normal del celular: se abre la página y el Pokémon aparece igual.
 ### 1. Personalizar
 Abre `js/config.js` y cambia:
 - `salon`: el nombre de su grupo (por ejemplo `"5°B"`)
+- `historia`: la historia de la portada
 - Los Pokémon: nombre, descripción, pista, color
+- `legendario`: el Pokémon legendario del final (o `null` si no lo quieren)
 - `mensajeFinal`: el mensaje que aparece con la medalla
 
 ### 2. (Opcional, pero se ve mucho mejor) Poner sus dibujos
@@ -51,9 +55,11 @@ Dibujen o fotografíen a cada Pokémon como está en la puerta, guarden la image
 **Opción B: Netlify Drop**: entra a app.netlify.com/drop y arrastra la carpeta del proyecto.
 
 ### 4. Imprimir los QR
-Abre `https://<tu-página>/imprimir.html`, confirma la dirección, elige el tamaño e imprime.
-- QR grande: en un lugar visible, a la altura de los ojos.
-- QR pequeños: dentro de los adornos (regalos, esferas, el gorro de Santa…).
+Abre `https://<tu-página>/imprimir.html`, confirma la dirección, elige el tamaño e imprime
+(3 hojas: el QR grande y 4 esferas por hoja).
+- **QR grande**: en un lugar visible, a la altura de los ojos. Ahí también aparece el legendario.
+- **Esferas**: recórtenlas por el borde y cuélguenlas en la puerta. Cada una trae su Pokémon
+  (el nombre en gris de abajo es solo para ustedes).
 
 ### 5. Probar antes del concurso
 Prueben con **varios celulares** (Android y iPhone), en la puerta y con la luz del pasillo.
@@ -63,7 +69,7 @@ Prueben con **varios celulares** (Android y iPhone), en la puerta y con la luz d
 - Que queden **planos** (no en superficies curvas) y sin arrugas.
 - Mantengan el borde blanco alrededor del QR y no lo tapen.
 - Pueden decorar **alrededor** del QR (un marco de regalo, de esfera o de Pokébola).
-- Tamaño recomendado: 7 cm. Si los jueces van a estar lejos, usen 10 cm.
+- Tamaño recomendado: QR de 6 cm (esfera de 9 cm). Si los jueces van a estar lejos, usen 8 cm.
 
 ## Probar en la computadora
 ```bash

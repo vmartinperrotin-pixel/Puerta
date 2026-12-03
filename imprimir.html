@@ -27,10 +27,10 @@
     .panel input, .panel select { width: 100%; max-width: 560px; padding: 10px; font: inherit; border: 2px solid #ccc; border-radius: 10px; }
     .panel button { margin-top: 14px; padding: 12px 22px; font: inherit; font-weight: 800; border: 0; border-radius: 12px; background: #FFC93C; cursor: pointer; }
     .alerta { padding: 10px 12px; border-radius: 10px; background: #fff3cd; border: 2px solid #e0a800; }
-    .hoja { display: flex; flex-wrap: wrap; gap: 8mm; align-items: flex-start; }
+    .hoja { display: flex; flex-wrap: wrap; gap: 6mm; align-items: flex-start; }
 
     figure { margin: 0; break-inside: avoid; page-break-inside: avoid; }
-    figcaption { margin-top: 4px; font-size: 11px; color: #666; text-align: center; max-width: var(--lado); }
+    figcaption { margin-top: 4px; font-size: 11px; color: #666; text-align: center; }
 
     /* QR de entrada (grande) */
     .entrada {
@@ -46,17 +46,45 @@
     .entrada .qr { width: 11cm; height: 11cm; margin: 0 auto; }
     .entrada ol { text-align: left; font-size: 12pt; margin: 4mm 0 0; padding-left: 7mm; line-height: 1.5; }
 
-    /* QR escondidos (pequeños) */
-    .adorno {
-      width: var(--lado);
-      padding: 2.5mm;
-      border: 2px dashed #999;
-      border-radius: 3mm;
-      text-align: center;
-      background: #fff;
+    /* QR escondidos: esferas navideñas */
+    .esfera { width: calc(var(--lado) * 1.5); text-align: center; }
+    .esfera .gancho {
+      width: calc(var(--lado) * .16); height: calc(var(--lado) * .16);
+      margin: 0 auto -1mm;
+      border: .7mm solid #b8860b; border-radius: 50%;
     }
-    .adorno .qr { width: 100%; aspect-ratio: 1; }
-    .adorno .etq { font-size: 9pt; font-weight: 800; color: #D7263D; margin-top: 1mm; }
+    .esfera .tapa {
+      width: calc(var(--lado) * .36); height: calc(var(--lado) * .17);
+      margin: 0 auto -1mm;
+      position: relative; z-index: 1;
+      border-radius: 1.2mm 1.2mm .4mm .4mm;
+      background: repeating-linear-gradient(90deg, #b8860b 0 1.2mm, #ffd56a 1.2mm 2.6mm);
+    }
+    .esfera .bola {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background:
+        radial-gradient(circle at 28% 22%, rgba(255,255,255,.55) 0 9%, transparent 22%),
+        repeating-linear-gradient(-35deg, transparent 0 4mm, rgba(255,255,255,.14) 4mm 6mm),
+        var(--color);
+      border: .5mm solid rgba(0,0,0,.35);
+    }
+    .esfera .qr { width: var(--lado); aspect-ratio: 1; border-radius: 1.5mm; overflow: hidden; }
+    .esfera .etq {
+      position: absolute; left: 0; right: 0;
+      bottom: calc(var(--lado) * .045);
+      color: #fff; font-weight: 900; font-size: 8.5pt;
+      text-shadow: 0 1px 2px rgba(0,0,0,.6);
+    }
+    .entrada .teaser {
+      margin: 4mm 0 0; padding: 3mm; border-radius: 3mm;
+      background: #182b4a; color: #FFC93C; font-weight: 900; font-size: 13pt;
+    }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     .qr svg { width: 100%; height: 100%; display: block; }
 
     @media print {
@@ -64,7 +92,7 @@
       .no-imprimir { display: none !important; }
       .salto { break-before: page; page-break-before: always; }
     }
-    @page { margin: 12mm; }
+    @page { margin: 10mm; }
   </style>
 </head>
 <body>
@@ -74,8 +102,9 @@
       <p><b>Cómo usar esta hoja:</b></p>
       <ol>
         <li>El <b>QR grande</b> va en un lugar visible de la puerta: abre la página.</li>
-        <li>Los <b>QR pequeños</b> se esconden en los adornos. Al apuntarles con la Poké-Cámara aparece el Pokémon.</li>
-        <li>Los nombres de abajo (en gris, fuera de la línea punteada) son solo para ustedes: recórtenlos.</li>
+        <li>Los <b>QR pequeños</b> vienen dentro de <b>esferas navideñas</b>: recórtenlas y cuélguenlas en la puerta. Al apuntarles con la Poké-Cámara aparece el Pokémon.</li>
+        <li>⭐ El <b>legendario</b> no necesita QR propio: aparece en el QR grande cuando ya atraparon a todos.</li>
+        <li>Los nombres en gris debajo de cada esfera son solo para ustedes: no los peguen en la puerta.</li>
         <li><b>No</b> cubran el QR con plástico brillante: el reflejo impide leerlo. Déjenlo plano y con buena luz.</li>
       </ol>
 
@@ -86,9 +115,9 @@
 
       <label for="tam">Tamaño de los QR escondidos</label>
       <select id="tam">
-        <option value="5">5 cm (se escanean desde unos 40 cm)</option>
-        <option value="7" selected>7 cm (se escanean desde unos 60 cm) — recomendado</option>
-        <option value="10">10 cm (se escanean desde 1 metro)</option>
+        <option value="5">QR de 5 cm, esfera de 7.5 cm (se escanea desde unos 40 cm)</option>
+        <option value="6" selected>QR de 6 cm, esfera de 9 cm (desde unos 50 cm) — recomendado, 4 por hoja</option>
+        <option value="8">QR de 8 cm, esfera de 12 cm (desde unos 70 cm)</option>
       </select>
 
       <br><button onclick="window.print()">🖨️ Imprimir</button>
@@ -141,6 +170,7 @@
           '<ol><li>Escanea este código con tu celular.</li>' +
           '<li>Toca <b>“Activar Poké-Cámara”</b>.</li>' +
           '<li>Apunta a los adornos de la puerta y ¡atrapa a los ' + CFG.pokemon.length + ' Pokémon navideños!</li></ol>' +
+          (CFG.legendario ? '<p class="teaser">⭐ Cuando atrapes a todos, vuelve a este QR… algo legendario te espera.</p>' : '') +
           '</div></figure>';
         he.querySelector(".sub").textContent = CFG.titulo + " · " + CFG.salon;
 
@@ -149,8 +179,10 @@
         ha.style.setProperty("--lado", tam.value + "cm");
         CFG.pokemon.forEach(function (p, i) {
           const fig = document.createElement("figure");
-          fig.innerHTML = '<div class="adorno"><div class="qr">' + svgQR(b + "?p=" + encodeURIComponent(p.id)) +
-            '</div><div class="etq">Poké-Cámara #' + (i + 1) + '</div></div><figcaption></figcaption>';
+          fig.innerHTML = '<div class="esfera"><div class="gancho"></div><div class="tapa"></div>' +
+            '<div class="bola"><div class="qr">' + svgQR(b + "?p=" + encodeURIComponent(p.id)) + '</div>' +
+            '<div class="etq">#' + (i + 1) + '</div></div></div><figcaption></figcaption>';
+          fig.style.setProperty("--color", p.color);
           fig.querySelector("figcaption").textContent = "(" + p.nombre + ")";
           ha.appendChild(fig);
         });

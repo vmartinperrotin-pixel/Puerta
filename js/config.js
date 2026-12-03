@@ -16,6 +16,12 @@ window.CONFIG = {
   // Se usa para generar los códigos QR en imprimir.html.
   urlSitio: "",
 
+  // La historia que aparece en la portada
+  historia:
+    "¡Alerta navideña! Los Pokémon de la Navidad se escondieron en nuestra puerta y, " +
+    "sin ellos, Delibird no puede repartir los regalos. Activa la Poké-Cámara, " +
+    "encuéntralos a todos… y descubre al legendario. ⭐",
+
   // Mensaje que aparece al completar la Pokédex
   mensajeFinal:
     "La Navidad, como un buen equipo Pokémon, es mejor cuando estamos juntos. " +
@@ -100,4 +106,19 @@ window.CONFIG = {
       pista: "Alguien está durmiendo abajo… 💤",
     },
   ],
+
+  // ⭐ El Pokémon LEGENDARIO: aparece al final, cuando ya atraparon a todos,
+  // apuntando al QR GRANDE de la puerta (el de entrada). No necesita QR propio.
+  // Si no lo quieren, pongan:  legendario: null,
+  legendario: {
+    id: "articuno",
+    nombre: "Articuno",
+    emoji: "🐦",
+    imagen: "",
+    color: "#5BC0EB",
+    tipo: "Hielo · Volador · Legendario",
+    descripcion:
+      "El guardián legendario del invierno. Solo aparece cuando todos los Pokémon " +
+      "navideños están juntos, y con sus alas trae la primera nevada de la Navidad.",
+  },
 };

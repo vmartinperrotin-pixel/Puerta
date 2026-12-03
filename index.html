@@ -28,10 +28,7 @@
       <h1 class="titulo" data-texto="titulo">Poké-Cámara Navideña</h1>
       <p class="salon" data-texto="salon"></p>
 
-      <p class="intro">
-        Hay <b data-texto="total"></b> Pokémon navideños escondidos en nuestra puerta.
-        Activa la cámara y <b>apunta a los adornos</b> para hacerlos aparecer.
-      </p>
+      <p class="intro" data-texto="historia"></p>
 
       <button id="btn-camara" class="btn principal">📷 Activar Poké-Cámara</button>
       <button class="btn secundario" data-ir="pokedex">📖 Mi Pokédex · <span class="progreso"></span></button>
@@ -48,7 +45,7 @@
 
     <div class="hud-arriba">
       <button class="btn-redondo" id="btn-salir" aria-label="Salir">✕</button>
-      <div class="contador">🎁 <span class="progreso"></span></div>
+      <div class="contador" id="contador-cam"></div>
       <button class="btn-redondo" data-ir="pokedex" aria-label="Pokédex">📖</button>
     </div>
 
@@ -75,7 +72,9 @@
       <div class="grid" id="grid"></div>
 
       <button class="btn principal oculto" id="btn-ir-medalla" data-ir="medalla">🏅 ¡Recibir mi medalla!</button>
+      <button class="btn principal oculto" id="btn-buscar-leg">⭐ ¡Buscar al legendario!</button>
       <button class="btn secundario" id="btn-seguir">📷 Seguir buscando</button>
+      <button class="btn texto oculto" id="btn-saltar" data-ir="medalla">¿No encuentras el QR grande? Ir a la medalla</button>
       <button class="btn texto" id="btn-reiniciar">Reiniciar progreso</button>
     </div>
   </section>
@@ -84,7 +83,7 @@
   <section id="medalla" class="pantalla">
     <div class="dex-barra">
       <button class="btn-redondo claro" data-ir="pokedex" aria-label="Volver">←</button>
-      <h2>¡Pokédex completa!</h2>
+      <h2>¡Misión cumplida!</h2>
       <span class="led-grande chico"></span>
     </div>
 
@@ -104,12 +103,38 @@
         <p class="cert-titulo">Medalla Navideña</p>
         <p>Se otorga a</p>
         <p class="cert-nombre" id="cert-nombre"></p>
-        <p>por encontrar a los <b data-texto="total"></b> Pokémon navideños escondidos en la puerta de
-          <b data-texto="salon"></b>.</p>
-        <p class="cert-rango">🏆 Rango: Maestro Pokémon Navideño</p>
+        <p id="cert-logro"></p>
+        <p class="cert-rango" id="cert-rango"></p>
         <p class="cert-fecha" id="cert-fecha"></p>
         <p class="cert-mensaje" data-texto="mensajeFinal"></p>
       </div>
+
+      <button class="btn principal oculto" id="btn-foto" data-ir="foto">📸 Tómate una foto con tu equipo</button>
+    </div>
+  </section>
+
+  <!-- ================= FOTO RECUERDO ================= -->
+  <section id="foto" class="pantalla">
+    <div class="foto-marco">
+      <video id="foto-video" playsinline muted autoplay></video>
+      <canvas id="foto-lienzo"></canvas>
+      <img id="foto-resultado" class="oculto" alt="Tu foto navideña">
+      <div class="foto-cuenta oculto" id="foto-cuenta"></div>
+      <div class="foto-flash" id="foto-flash"></div>
+      <p class="foto-error oculto" id="foto-error"></p>
+    </div>
+
+    <div class="foto-controles" id="foto-controles">
+      <button class="btn-redondo" data-ir="medalla" aria-label="Salir">✕</button>
+      <button class="disparador" id="foto-disparar" aria-label="Tomar foto"></button>
+      <button class="btn-redondo" id="foto-girar" aria-label="Cambiar cámara">🔄</button>
+    </div>
+
+    <div class="foto-acciones oculto" id="foto-acciones">
+      <button class="btn principal" id="foto-guardar">⬇️ Guardar foto</button>
+      <button class="btn secundario oculto" id="foto-compartir">📤 Compartir</button>
+      <p class="foto-tip">En iPhone también puedes mantener presionada la foto para guardarla.</p>
+      <button class="btn texto" id="foto-otra">Tomar otra</button>
     </div>
   </section>
 
@@ -135,7 +160,7 @@
 
   <!-- ================= FICHA DE POKÉDEX ================= -->
   <div id="ficha" class="modal oculto" role="dialog" aria-modal="true">
-    <div class="ficha">
+    <div class="ficha" id="ficha-caja">
       <p class="ficha-nuevo oculto" id="ficha-nuevo">¡Nuevo registro!</p>
       <div class="ficha-arriba" id="ficha-arriba">
         <span class="ficha-num" id="ficha-num"></span>
@@ -145,8 +170,9 @@
         <h3 id="ficha-nombre"></h3>
         <span class="ficha-tipo" id="ficha-tipo"></span>
         <p id="ficha-desc"></p>
+        <p class="ficha-aviso oculto" id="ficha-aviso"></p>
       </div>
-      <button class="btn principal oculto" id="ficha-medalla">🏅 ¡Completaste la Pokédex! Recibir medalla</button>
+      <button class="btn principal oculto" id="ficha-accion"></button>
       <button class="btn secundario" id="ficha-cerrar">Seguir buscando</button>
     </div>
   </div>
