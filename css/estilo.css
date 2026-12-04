@@ -303,7 +303,7 @@ body.con-encuentro .btn-sonido { display: none; }
   text-align: center;
   padding: 10px 22px 6px;
 }
-.hero-bola { position: relative; width: 170px; height: 170px; margin: 26px 0 8px; animation: flotar 4s ease-in-out infinite; }
+.hero-bola { position: relative; width: 170px; height: 170px; margin: 34px 0 36px; animation: flotar 4s ease-in-out infinite; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .hero-bola .halo {
   position: absolute;
   inset: -26px;
@@ -319,7 +319,7 @@ body.con-encuentro .btn-sonido { display: none; }
   border: 2px dashed rgba(255, 255, 255, .25);
   animation: girar 40s linear infinite reverse;
 }
-.hero-bola > .pb { position: absolute; left: 10px; top: 10px; --s: 150px; filter: drop-shadow(0 18px 24px rgba(0, 0, 0, .45)); }
+.hero-bola > .pb { position: absolute; z-index: 2; left: 10px; top: 10px; --s: 150px; filter: drop-shadow(0 18px 24px rgba(0, 0, 0, .45)); }
 .gorro {
   position: absolute;
   z-index: 4;
@@ -401,6 +401,7 @@ body.con-encuentro .btn-sonido { display: none; }
 .pasos b { font-family: var(--f-titulo); font-weight: 600; font-size: .95rem; color: #fff; }
 .aviso { max-width: 380px; margin-top: 14px; padding: 12px 14px; border-radius: 16px; line-height: 1.45; border-color: rgba(255, 203, 69, .6); }
 .pie { text-align: center; padding: 14px 14px calc(20px + env(safe-area-inset-bottom)); opacity: .7; font-size: .85rem; }
+.pie small { display: block; max-width: 420px; margin: 8px auto 0; font-size: .68rem; line-height: 1.4; opacity: .75; }
 
 /* Progreso en forma de pokébolas */
 .pips { display: inline-flex; align-items: center; gap: 5px; }
@@ -560,7 +561,8 @@ body.con-encuentro .hud-abajo { display: none; }
   animation: girar 12s linear infinite;
   display: none;
 }
-.ar.legendario .ar-rayos { display: block; }
+.ar.legendario .ar-rayos, .ar.revelando .ar-rayos { display: block; }
+.ar.revelando .ar-rayos { animation-duration: 3s; background: repeating-conic-gradient(from 0deg, rgba(190, 235, 255, .6) 0deg 8deg, transparent 8deg 24deg); }
 @keyframes latido { 0%, 100% { transform: scale(.92); } 50% { transform: scale(1.08); } }
 .sprite { position: absolute; inset: 0; opacity: 0; }
 .ar.materializa .ar-pilar { animation: pilar 1s ease-out forwards; }
@@ -604,8 +606,18 @@ body.con-encuentro .hud-abajo { display: none; }
 .cuerpo.con-imagen { background: none; box-shadow: none; border-radius: 0; }
 .cuerpo.con-imagen img {
   width: 100%; height: 100%;
-  filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 14px var(--color, #fff)) drop-shadow(0 14px 14px rgba(0, 0, 0, .45));
+  transform-origin: 50% 92%;
+  filter: brightness(1) drop-shadow(0 0 2px #fff) drop-shadow(0 0 14px var(--color, #fff)) drop-shadow(0 14px 14px rgba(0, 0, 0, .45));
+  transition: filter .5s ease-out;
+  animation: respira 2.4s ease-in-out infinite;
 }
+/* ¿Quién es ese Pokémon? (misma lista de filtros para que la transición sea suave) */
+.cuerpo.con-imagen img.silueta {
+  filter: brightness(0) drop-shadow(0 0 2px #fff) drop-shadow(0 0 16px var(--hielo)) drop-shadow(0 14px 14px rgba(0, 0, 0, .45));
+  transition: none;
+}
+.cuerpo .emoji.silueta { filter: brightness(0) drop-shadow(0 0 3px #fff); }
+@keyframes respira { 50% { transform: scale(1.035, .965); } }
 .ar.legendario .cuerpo:not(.con-imagen) {
   box-shadow:
     inset 0 -14px 26px rgba(0, 0, 0, .25),
@@ -910,9 +922,30 @@ body.con-encuentro .hud-abajo { display: none; }
   border: 1px solid rgba(255, 255, 255, .2);
   box-shadow: 0 12px 26px rgba(0, 0, 0, .28), inset 0 1px 0 rgba(255, 255, 255, .15);
   cursor: pointer;
-  animation: tarjeta .55s var(--elastico) both;
+  transform: perspective(700px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform .6s var(--elastico);
+  animation: tarjeta .55s var(--elastico) backwards;
   animation-delay: calc(var(--i, 0) * 60ms);
 }
+.tarjeta.inclinando { transition: transform .08s linear; }
+/* Brillo holográfico de carta coleccionable */
+.tarjeta::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at var(--mx, 50%) var(--my, 30%), rgba(255, 255, 255, .38), transparent 45%),
+    repeating-linear-gradient(115deg, rgba(255, 60, 140, .16) 0 5%, rgba(255, 220, 60, .16) 5% 10%, rgba(60, 255, 180, .16) 10% 15%, rgba(60, 170, 255, .16) 15% 20%, rgba(180, 80, 255, .16) 20% 25%);
+  background-size: 100% 100%, 300% 300%;
+  mix-blend-mode: screen;
+  animation: foil 7s ease-in-out infinite alternate;
+}
+.tarjeta.inclinando::before { animation: none; background-position: 0 0, var(--mx, 50%) var(--my, 50%); }
+@keyframes foil { from { background-position: 0 0, 0% 0%; } to { background-position: 0 0, 100% 100%; } }
+.tarjeta.bloqueada::before { display: none; }
 @keyframes tarjeta { from { opacity: 0; transform: translateY(16px) scale(.92); } }
 .tarjeta::after {
   content: "";
@@ -925,7 +958,7 @@ body.con-encuentro .hud-abajo { display: none; }
   pointer-events: none;
 }
 @keyframes holo { 0%, 60% { transform: translateX(-70%); } 100% { transform: translateX(70%); } }
-.tarjeta:active { transform: scale(.97); }
+.tarjeta:active { filter: brightness(1.15); }
 .tarjeta .num { position: absolute; top: 9px; left: 12px; font-size: .75rem; font-weight: 800; opacity: .6; letter-spacing: .5px; }
 .tarjeta .mini {
   position: relative;
@@ -941,7 +974,15 @@ body.con-encuentro .hud-abajo { display: none; }
   box-shadow: inset 0 -8px 16px rgba(0, 0, 0, .25), 0 0 0 3px rgba(255, 255, 255, .85), 0 0 24px var(--color-a, transparent);
 }
 .tarjeta .mini img { width: 100%; height: 100%; object-fit: contain; }
-.tarjeta .mini.con-imagen { background: none; box-shadow: none; }
+.tarjeta .mini.con-imagen {
+  width: 118px; height: 118px;
+  margin: 4px auto 6px;
+  background: radial-gradient(circle at 50% 58%, var(--color-a, rgba(255, 255, 255, .3)), transparent 66%);
+  box-shadow: none;
+}
+.tarjeta .mini.con-imagen img { filter: drop-shadow(0 8px 8px rgba(0, 0, 0, .4)); animation: flotar 3.4s ease-in-out infinite; animation-delay: calc(var(--i, 0) * -.4s); }
+.tarjeta.bloqueada .mini.con-imagen { background: radial-gradient(circle at 50% 58%, rgba(127, 216, 255, .14), transparent 66%); box-shadow: none; }
+.tarjeta.bloqueada .mini.con-imagen > img { filter: brightness(0) drop-shadow(0 0 1px rgba(160, 225, 255, .9)) drop-shadow(0 0 10px rgba(127, 216, 255, .45)); animation: none; }
 .tarjeta .nombre { font-family: var(--f-titulo); font-weight: 600; font-size: 1.05rem; }
 .tarjeta .tipos { margin-top: 6px; }
 .tarjeta .tipo { font-size: .6rem; padding: 3px 8px; }
@@ -952,8 +993,11 @@ body.con-encuentro .hud-abajo { display: none; }
 .tarjeta .pista { display: block; margin-top: 6px; font-size: .78rem; line-height: 1.3; opacity: .75; }
 .tarjeta.leg { grid-column: 1 / -1; border-color: rgba(255, 203, 69, .7); background: linear-gradient(135deg, rgba(127, 216, 255, .3), rgba(255, 203, 69, .25)); }
 .tarjeta.leg .mini { width: 104px; height: 104px; font-size: 58px; box-shadow: 0 0 0 4px var(--oro), 0 0 34px var(--oro); }
+.tarjeta.leg .mini.con-imagen { width: 150px; height: 150px; box-shadow: none; background: radial-gradient(circle at 50% 55%, rgba(255, 203, 69, .45), rgba(127, 216, 255, .25) 45%, transparent 68%); }
 .tarjeta.leg.bloqueada { background: linear-gradient(135deg, rgba(43, 35, 80, .7), rgba(18, 48, 73, .7)); border: 2px dashed var(--oro); }
 .tarjeta.leg.bloqueada .mini { box-shadow: 0 0 0 3px rgba(255, 203, 69, .4), inset 0 0 22px rgba(0, 0, 0, .45); }
+.tarjeta.leg.bloqueada .mini.con-imagen { box-shadow: none; background: radial-gradient(circle at 50% 55%, rgba(255, 203, 69, .18), transparent 66%); }
+.tarjeta.leg.bloqueada .mini.con-imagen > img { filter: brightness(0) drop-shadow(0 0 1px rgba(255, 220, 120, .95)) drop-shadow(0 0 12px rgba(255, 203, 69, .5)); }
 
 /* ---------- Ficha: aparato Pokédex ---------- */
 .modal {
@@ -1210,3 +1254,224 @@ body.con-encuentro .hud-abajo { display: none; }
 .ar.absorbido .ar-rayos,
 .ar.absorbido .sombra,
 .ar.absorbido .burbuja { opacity: 0 !important; transition: opacity .25s; }
+
+/* =========================================================
+   EXTRAS: órbita, ¿Quién es ese Pokémon?, Salón de la Fama
+   ========================================================= */
+
+/* Pokémon girando alrededor de la Pokébola de la portada */
+.orbita { position: absolute; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; }
+.orb {
+  position: absolute;
+  left: -34px; top: -34px;
+  width: 68px; height: 68px;
+  display: grid;
+  place-items: center;
+  will-change: transform, opacity;
+}
+.orb img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 0 6px var(--color-a, transparent)) drop-shadow(0 6px 6px rgba(0, 0, 0, .45)); }
+.orb .emoji { font-size: 40px; }
+.orb.misterio img, .orb.misterio .emoji { filter: brightness(0) drop-shadow(0 0 1.5px rgba(160, 225, 255, .95)) drop-shadow(0 0 8px rgba(127, 216, 255, .55)); }
+.orb.leg { width: 84px; height: 84px; left: -42px; top: -42px; }
+.orb.leg img { filter: drop-shadow(0 0 10px rgba(255, 203, 69, .9)) drop-shadow(0 6px 6px rgba(0, 0, 0, .45)); }
+.orb.leg.misterio img { filter: brightness(0) drop-shadow(0 0 1.5px rgba(255, 220, 120, .95)) drop-shadow(0 0 10px rgba(255, 203, 69, .6)); }
+.orb.misterio::after {
+  content: "?";
+  position: absolute;
+  right: 2px; top: 0;
+  width: 20px; height: 20px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--hielo);
+  color: var(--noche-1);
+  font-family: var(--f-titulo);
+  font-weight: 700;
+  font-size: .8rem;
+  box-shadow: 0 0 10px var(--hielo);
+}
+.orb.leg.misterio::after { background: var(--oro); box-shadow: 0 0 10px var(--oro); }
+
+/* Chispas que orbitan al Pokémon en la cámara */
+.ar-orbita { position: absolute; inset: -12%; opacity: 0; }
+.ar.materializa .ar-orbita { animation: aparecer-halo .5s ease-out 1s both, girar 3.2s linear 1s infinite; }
+.ar.absorbido .ar-orbita { opacity: 0 !important; animation: none; }
+.ar-orbita i {
+  position: absolute;
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0 30%, var(--color, #fff) 65%, transparent 72%);
+  box-shadow: 0 0 12px var(--color, #fff), 0 0 4px #fff;
+}
+.ar-orbita i:nth-child(1) { left: calc(50% - 5px); top: 0; }
+.ar-orbita i:nth-child(2) { left: 6%; bottom: 18%; width: 7px; height: 7px; }
+.ar-orbita i:nth-child(3) { right: 8%; bottom: 12%; width: 8px; height: 8px; }
+
+/* ¿Quién es ese Pokémon? */
+.quien {
+  position: fixed;
+  left: 0; right: 0;
+  top: calc(84px + env(safe-area-inset-top));
+  z-index: 41;
+  margin: 0;
+  text-align: center;
+  pointer-events: none;
+  font-family: var(--f-titulo);
+  font-weight: 700;
+  line-height: 1;
+}
+.quien span, .quien b { display: block; }
+.quien span {
+  font-size: clamp(1.3rem, 6.4vw, 1.9rem);
+  color: #fff;
+  text-shadow: 0 3px 0 #1b2f6e, 0 0 18px rgba(127, 216, 255, .9);
+}
+.quien b {
+  margin-top: 2px;
+  font-size: clamp(2.4rem, 12vw, 3.6rem);
+  color: var(--oro);
+  -webkit-text-stroke: 2px #2a4fb0;
+  paint-order: stroke fill;
+  text-shadow: 0 5px 0 #1b2f6e, 0 12px 26px rgba(0, 0, 0, .55);
+}
+.quien:not(.oculto) span { animation: quien-entra .55s var(--elastico) both; }
+.quien:not(.oculto) b { animation: quien-entra .55s var(--elastico) .14s both, latido 1.1s ease-in-out .7s infinite; }
+@keyframes quien-entra { from { opacity: 0; transform: scale(.2) rotate(-10deg); } }
+
+/* Rayos en la pantalla de la ficha */
+.dex-rayos {
+  position: absolute;
+  inset: -60%;
+  background: repeating-conic-gradient(from 0deg, var(--color-a, rgba(255, 255, 255, .3)) 0deg 9deg, transparent 9deg 26deg);
+  -webkit-mask: radial-gradient(circle, #000 10%, transparent 60%);
+  mask: radial-gradient(circle, #000 10%, transparent 60%);
+  opacity: .55;
+  animation: girar 16s linear infinite;
+}
+.dex.legendaria .dex-rayos { background: repeating-conic-gradient(from 0deg, rgba(255, 220, 120, .55) 0deg 9deg, transparent 9deg 26deg); opacity: .8; }
+.dex-pantalla { height: 240px; }
+.ficha-img { inset: 12px; }
+
+/* Medalla: el legendario en la parte de atrás */
+.cara img { width: 78%; height: 78%; object-fit: contain; filter: drop-shadow(0 4px 4px rgba(0, 0, 0, .3)); }
+
+/* ---------- Salón de la Fama ---------- */
+.fama {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  overflow: hidden;
+  color: #fff;
+  background: radial-gradient(ellipse at 50% 35%, #26357f 0%, #0b1238 55%, #03050f 100%);
+  animation: aparecer-halo .5s ease-out both;
+}
+.fama-luces::before, .fama-luces::after {
+  content: "";
+  position: absolute;
+  top: -12%;
+  width: 60%;
+  height: 135%;
+  background: linear-gradient(to bottom, rgba(255, 238, 180, .42), rgba(255, 238, 180, .06) 75%, transparent);
+  clip-path: polygon(46% 0, 54% 0, 100% 100%, 0 100%);
+  transform-origin: 50% 0;
+  filter: blur(8px);
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+.fama-luces::before { left: -8%; animation: foco 3.6s ease-in-out infinite alternate; }
+.fama-luces::after { right: -8%; animation: foco 3.6s ease-in-out -1.8s infinite alternate-reverse; }
+@keyframes foco { from { transform: rotate(-22deg); } to { transform: rotate(22deg); } }
+.fama-rayos {
+  position: absolute;
+  left: 50%; top: 32%;
+  width: 160vmax; height: 160vmax;
+  margin: -80vmax 0 0 -80vmax;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 213, 100, .13) 0deg 7deg, transparent 7deg 20deg);
+  -webkit-mask: radial-gradient(circle, #000 5%, transparent 45%);
+  mask: radial-gradient(circle, #000 5%, transparent 45%);
+  animation: girar 30s linear infinite;
+  pointer-events: none;
+}
+.fama-titulo {
+  position: absolute;
+  left: 0; right: 0;
+  top: calc(64px + env(safe-area-inset-top));
+  margin: 0;
+  text-align: center;
+  font-family: var(--f-titulo);
+  font-weight: 700;
+  font-size: clamp(1.9rem, 9.5vw, 3rem);
+  line-height: 1;
+  background: linear-gradient(100deg, #ffe9a8 0%, var(--oro) 38%, #fff 50%, var(--oro) 62%, #ffd76a 100%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 3px 0 #8a5a00) drop-shadow(0 10px 20px rgba(0, 0, 0, .5));
+  animation: brillo-texto 4s linear infinite, quien-entra .7s var(--elastico) both;
+}
+.fama-sub {
+  position: absolute;
+  left: 0; right: 0;
+  top: calc(64px + env(safe-area-inset-top) + clamp(2.2rem, 11vw, 3.4rem));
+  margin: 0;
+  text-align: center;
+  font-weight: 800;
+  font-size: .8rem;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--hielo);
+  animation: aparecer-halo .6s ease-out .5s both;
+}
+.fama-poke { position: absolute; left: 0; top: 0; will-change: transform; pointer-events: none; }
+.fama-poke img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 0 14px var(--color-a, transparent)) drop-shadow(0 10px 10px rgba(0, 0, 0, .5)); }
+.fama-poke .emoji { display: grid; place-items: center; width: 100%; height: 100%; font-size: 80px; }
+.fama-poke.leg img { filter: drop-shadow(0 0 18px rgba(255, 203, 69, .95)) drop-shadow(0 0 40px rgba(127, 216, 255, .7)) drop-shadow(0 10px 10px rgba(0, 0, 0, .5)); }
+.fama-pedestal {
+  position: absolute;
+  left: 0; top: 0;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 220, 140, .55), transparent);
+  pointer-events: none;
+}
+.fama-cartel {
+  position: absolute;
+  left: 0; right: 0;
+  margin: 0;
+  text-align: center;
+  font-family: var(--f-titulo);
+  font-weight: 700;
+  font-size: clamp(1.6rem, 8vw, 2.3rem);
+  text-shadow: 0 3px 0 rgba(0, 0, 0, .35), 0 0 22px var(--c, rgba(255, 255, 255, .5));
+  pointer-events: none;
+}
+.fama-final {
+  position: absolute;
+  left: 14px; right: 14px;
+  bottom: calc(108px + env(safe-area-inset-bottom));
+  text-align: center;
+}
+.fama-final:not(.oculto) { animation: quien-entra .7s var(--elastico) both; }
+.fama-nombre { margin: 0; font-family: var(--f-titulo); font-weight: 700; font-size: clamp(1.7rem, 8.5vw, 2.6rem); line-height: 1.1; color: #fff; text-shadow: 0 0 20px rgba(255, 203, 69, .9), 0 4px 0 rgba(0, 0, 0, .35); word-break: break-word; }
+.fama-rango { margin: 6px 0 0; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; font-size: .85rem; color: var(--oro); }
+.fama-pie {
+  position: absolute;
+  left: 16px; right: 16px;
+  bottom: calc(18px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.fama-luces { position: absolute; inset: 0; pointer-events: none; }
+.fama-pedestal { z-index: 0; }
+.fama-poke { z-index: 1; }
+body.con-fama #fx { z-index: 61; }
+body.con-fama .chispa, body.con-fama .destello-pantalla { z-index: 62; }
+/* Mientras es silueta no se debe ver el nombre */
+.ar.revelando .placa { opacity: 0 !important; }
+/* Textos de las cartas por encima de la imagen y del brillo */
+.tarjeta .num, .tarjeta .nombre, .tarjeta .tipos, .tarjeta .pista { position: relative; z-index: 3; }
+.tarjeta .num { position: absolute; }
+.tarjeta .nombre { text-shadow: 0 2px 6px rgba(0, 0, 0, .55); }

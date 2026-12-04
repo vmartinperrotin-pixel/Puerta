@@ -6,14 +6,20 @@ Página interactiva para la puerta navideña con tema Pokémon: **"Misión: Salv
 
 1. **La historia**: los Pokémon navideños se escondieron en la puerta y sin ellos no hay Navidad.
 2. **Poké-Cámara**: escanean el QR grande, activan la cámara y apuntan a las **esferas navideñas**
-   de la puerta. Sobre cada esfera **aparece un Pokémon flotando**, con sonido y vibración.
+   de la puerta. Sobre cada esfera aparece primero una **silueta: "¿Quién es ese Pokémon?"**
+   y luego se revela a color, flotando, con sonido y vibración.
 3. **¡Atrápalo!**: lanzan una Pokébola (vuela, se menea 3 veces, confeti) y
    **la Pokédex lee en voz alta** la ficha del Pokémon, como en la serie.
 4. **⭐ El legendario**: al atrapar a los 6, la puerta "tiembla". Vuelven al **QR grande** y aparece
    **Articuno gigante** en medio de una ventisca. Lo atrapan con una **Master Ball**: *"¡Salvaste la Navidad!"*
-5. **Medalla** con su nombre: *Maestro Pokémon Legendario*.
-6. **📸 Foto recuerdo**: una selfie con todos sus Pokémon, marco de bastón de caramelo, luces,
-   su nombre y el nombre del salón, lista para guardar o compartir.
+5. **🏆 Salón de la Fama**: al escribir su nombre, cada Pokémon sale bajo un reflector y se
+   forma el equipo completo con el legendario arriba y el nombre del juez.
+6. **Medalla** que gira (con el legendario atrás) y certificado: *Maestro Pokémon Legendario*.
+7. **📸 Foto recuerdo**: una selfie con todos sus Pokémon posando alrededor como stickers,
+   marco de bastón de caramelo, luces, su nombre y el nombre del salón, lista para guardar o compartir.
+
+En la portada, los Pokémon giran alrededor de la Pokébola: los que faltan se ven como silueta.
+La Pokédex muestra cartas holográficas que se inclinan al tocarlas.
 
 Si alguien no quiere dar permiso a la cámara, también puede escanear las esferas con la cámara
 normal del celular: se abre la página y el Pokémon aparece igual.
@@ -23,7 +29,7 @@ normal del celular: se abre la página y el Pokémon aparece igual.
 | Archivo | Para qué sirve |
 |---|---|
 | `js/config.js` | ✏️ **El único que tienen que editar**: nombre del salón, Pokémon, textos y pistas |
-| `img/` | Aquí van sus dibujos de cada Pokémon (opcional) |
+| `img/` | Las imágenes de cada Pokémon (fondo transparente, formato `.webp`) |
 | `imprimir.html` | Genera el QR grande y las esferas navideñas con QR para imprimir |
 | `index.html`, `css/`, `js/app.js` | La página (no hace falta tocarlos) |
 
@@ -37,13 +43,14 @@ Abre `js/config.js` y cambia:
 - `legendario`: el Pokémon legendario del final (o `null` si no lo quieren)
 - `mensajeFinal`: el mensaje que aparece con la medalla
 
-### 2. (Opcional, pero se ve mucho mejor) Poner sus dibujos
-Dibujen o fotografíen a cada Pokémon como está en la puerta, guarden la imagen en `img/`
-(por ejemplo `img/pikachu.png`, de preferencia con fondo transparente) y en `config.js` pongan
-`imagen: "img/pikachu.png"`. Si no hay imagen, se usa el emoji.
+### 2. Imágenes de los Pokémon
+Cada Pokémon tiene su imagen en `img/` (por ejemplo `img/pikachu.webp`) y en `config.js`
+aparece como `imagen: "img/pikachu.webp"`. Para cambiar una, reemplacen el archivo por otro con
+**fondo transparente** (`.png` o `.webp`) y actualicen esa línea. Si `imagen` queda vacía, se usa el emoji.
 
-> Hacer sus propios dibujos es más original (lo que califican los jueces) y evita usar
-> imágenes oficiales con derechos de autor.
+> La página es pública: es un proyecto escolar sin fines de lucro y el pie de página aclara
+> que Pokémon pertenece a Nintendo, Creatures y Game Freak. Si usan dibujos de otros artistas,
+> pueden agregar su nombre en ese mismo pie.
 
 ### 3. Publicar la página (tiene que ser **https** para que funcione la cámara)
 **Opción A: GitHub Pages (gratis)**
@@ -57,6 +64,9 @@ Dibujen o fotografíen a cada Pokémon como está en la puerta, guarden la image
 ### 4. Imprimir los QR
 Abre `https://<tu-página>/imprimir.html`, confirma la dirección, elige el tamaño e imprime
 (3 hojas: el QR grande y 4 esferas por hoja).
+- **Opcional — siluetas "¿Quién es ese Pokémon?"**: marca la casilla y sale una hoja más con la
+  silueta negra de cada Pokémon. Péguenlas junto a su esfera: los jueces ven la silueta en la
+  puerta y la Poké-Cámara la revela a color.
 - **QR grande**: en un lugar visible, a la altura de los ojos. Ahí también aparece el legendario.
 - **Esferas**: recórtenlas por el borde y cuélguenlas en la puerta. Cada una trae su Pokémon
   (el nombre en gris de abajo es solo para ustedes).

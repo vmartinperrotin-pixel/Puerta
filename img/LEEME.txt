@@ -1,3 +1,3 @@
-Pon aquí los dibujos de cada Pokémon (PNG con fondo transparente se ve mejor).
-Ejemplo: img/pikachu.png
-Luego, en js/config.js, escribe:  imagen: "img/pikachu.png"
+Imágenes de los Pokémon (fondo transparente, formato .webp).
+Para cambiar una: reemplaza el archivo por otro con fondo transparente (.png o .webp)
+y actualiza el campo "imagen" de ese Pokémon en js/config.js.

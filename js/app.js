@@ -148,6 +148,24 @@
       [1047, 1319, 1568].forEach((f) => this.nota(f, 2.0, 1.1, "triangle", 0.05));
     },
     pip() { this.nota(880, 0, 0.15, "square", 0.06); },
+    misterio() {
+      this.barrido(180, 720, 1.1, "triangle", 0.06);
+      [392, 466, 554, 659].forEach((f, i) => this.nota(f, i * 0.22, 0.2, "square", 0.035));
+    },
+    revelar() {
+      this.nota(2093, 0, 0.08, "square", 0.04);
+      [784, 988, 1175, 1568].forEach((f, i) => this.nota(f, 0.05 + i * 0.06, 0.22, "triangle", 0.06));
+    },
+    ding(i) {
+      const f = 523.25 * Math.pow(2, [0, 4, 7, 12, 16, 19, 24, 28][i % 8] / 12);
+      this.nota(f, 0, 0.35, "triangle", 0.07); this.nota(f * 2, 0.02, 0.2, "sine", 0.03);
+    },
+    // Fanfarria original para el Salón de la Fama
+    fanfarria() {
+      const n = [[392, 0, 0.14], [523, 0.15, 0.14], [659, 0.3, 0.14], [784, 0.45, 0.42], [659, 0.9, 0.14], [784, 1.05, 0.9]];
+      n.forEach(([f, t, d]) => { this.nota(f, t, d, "square", 0.05); this.nota(f / 2, t, d, "triangle", 0.05); });
+      [523, 659, 784].forEach((f) => this.nota(f, 1.05, 1.1, "triangle", 0.035));
+    },
     obturador() { this.barrido(2400, 300, 0.12, "square", 0.05); },
     // "Jingle Bells" (dominio público, 1857)
     villancico() {
@@ -381,6 +399,7 @@
     $("#btn-buscar-leg").classList.toggle("oculto", !faltaLegendario());
     $("#btn-saltar").classList.toggle("oculto", !faltaLegendario());
     $("#btn-seguir").classList.toggle("oculto", completo());
+    Orbita.pintar();
   }
 
   function tarjeta(p, i) {
@@ -391,8 +410,10 @@
     pintarColor(b, p);
     const n = document.createElement("span"); n.className = "num"; n.textContent = p.legendario ? "★" : num(p);
     const mini = document.createElement("div"); mini.className = "mini";
-    mini.appendChild(dibujoDe(p));                // bloqueado: se ve como silueta
-    if (p.imagen && ok) mini.classList.add("con-imagen");
+    const dib = dibujoDe(p);                      // bloqueado: se ve como silueta
+    if (!ok) dib.alt = "";
+    mini.appendChild(dib);
+    if (p.imagen) mini.classList.add("con-imagen");
     const nombre = document.createElement("div"); nombre.className = "nombre";
     nombre.textContent = ok ? p.nombre : "???";
     b.append(n, mini, nombre);
@@ -400,6 +421,7 @@
       const t = document.createElement("div"); t.className = "tipos"; t.appendChild(chipsTipo(p.tipo, 2));
       b.appendChild(t);
       b.addEventListener("click", () => abrirFicha(p, false));
+      inclinable(b);
     } else {
       b.disabled = true;
       const pista = p.legendario
@@ -411,6 +433,27 @@
       }
     }
     return b;
+  }
+
+  // La carta se inclina en 3D y el brillo holográfico sigue al dedo
+  function inclinable(el) {
+    el.addEventListener("pointermove", (e) => {
+      const r = el.getBoundingClientRect();
+      const x = limitar((e.clientX - r.left) / r.width, 0, 1), y = limitar((e.clientY - r.top) / r.height, 0, 1);
+      el.classList.add("inclinando");
+      el.style.setProperty("--rx", ((0.5 - y) * 24).toFixed(1) + "deg");
+      el.style.setProperty("--ry", ((x - 0.5) * 24).toFixed(1) + "deg");
+      el.style.setProperty("--mx", (x * 100).toFixed(1) + "%");
+      el.style.setProperty("--my", (y * 100).toFixed(1) + "%");
+    });
+    const soltar = () => {
+      el.classList.remove("inclinando");
+      el.style.setProperty("--rx", "0deg");
+      el.style.setProperty("--ry", "0deg");
+    };
+    el.addEventListener("pointerleave", soltar);
+    el.addEventListener("pointercancel", soltar);
+    el.addEventListener("pointerup", soltar);
   }
 
   function pintarPokedex() {
@@ -430,8 +473,10 @@
     anterior = pantalla;
     pantalla = id;
     $$(".pantalla").forEach((s) => s.classList.toggle("activa", s.id === id));
+    $("#" + id).scrollTop = 0;
     document.body.dataset.pantalla = id;
     FX.poca(id === "camara" ? 25 : id === "foto" ? 0 : 70);
+    if (id === "inicio") Orbita.iniciar(); else Orbita.parar();
     if (id === "pokedex") pintarPokedex();
     if (id === "medalla") prepararMedalla();
     if (id === "foto") Foto.abrir();
@@ -637,7 +682,7 @@
 
     if (encuentroActual && encuentroActual !== p) return; // terminando otro encuentro
     const lim = Math.min(innerWidth, innerHeight);
-    const tam = p.legendario ? limitar(pos.lado * 1.8, 190, lim * 0.78) : limitar(pos.lado * 1.5, 120, lim * 0.6);
+    const tam = p.legendario ? limitar(pos.lado * 1.9, 200, lim * 0.8) : limitar(pos.lado * 1.7, 130, lim * 0.64);
     moverAR(pos.x, pos.y - tam * 0.15, tam);
 
     if (mostrando !== p.id) {
@@ -649,8 +694,7 @@
       } else if (p.legendario) {
         invocarLegendario(p);
       } else {
-        mostrarPokemon(p);
-        abrirEncuentro(p);
+        revelar(p);
       }
     }
   }
@@ -687,10 +731,12 @@
     requestAnimationFrame(suavizar);
   })();
 
-  function mostrarPokemon(p) {
+  function mostrarPokemon(p, silueta = false) {
     mostrando = p.id;
     cuerpo.innerHTML = "";
-    cuerpo.appendChild(dibujoDe(p));
+    const dib = dibujoDe(p);
+    if (silueta) { dib.classList.add("silueta"); dib.alt = ""; }
+    cuerpo.appendChild(dib);
     cuerpo.classList.toggle("con-imagen", !!p.imagen);
     ar.classList.toggle("legendario", !!p.legendario);
     pintarColor(ar, p);
@@ -727,7 +773,7 @@
   /* ---------------- Encuentro ---------------- */
   let encuentroActual = null, capturando = false, sinCamara = false, turnoCine = 0;
 
-  function abrirEncuentro(p, desdeEnlace = false) {
+  function abrirEncuentro(p, desdeEnlace = false, conSonido = true) {
     encuentroActual = p;
     sinCamara = desdeEnlace;
     $("#enc-sobre").textContent = p.legendario ? "¡Un Pokémon LEGENDARIO apareció!" : "¡Un Pokémon salvaje apareció!";
@@ -743,7 +789,36 @@
     hoja.style.animation = "none"; void hoja.offsetWidth; hoja.style.animation = "";
     document.body.classList.add("con-encuentro");
     $("#btn-huir").textContent = desdeEnlace ? "Ahora no" : "Seguir buscando";
-    if (!p.legendario) Sonido.aparece();
+    if (!p.legendario && conSonido) Sonido.aparece();
+  }
+
+  // "¿Quién es ese Pokémon?": aparece como silueta y luego se revela a color
+  let turnoRevelar = 0;
+  async function revelar(p, desdeEnlace = false) {
+    const turno = ++turnoRevelar;
+    encuentroActual = p;
+    sinCamara = desdeEnlace;
+    const sigue = () => turno === turnoRevelar && encuentroActual === p;
+    document.body.classList.add("con-encuentro");
+    mostrarPokemon(p, true);
+    ar.classList.add("revelando");
+    $("#quien").classList.remove("oculto");
+    Sonido.misterio();
+    await espera(REDUCIDO ? 500 : 1500);
+    if (!sigue()) return;
+    destelloPantalla(450);
+    const dib = cuerpo.firstElementChild;
+    if (dib) { void dib.offsetWidth; dib.classList.remove("silueta"); }
+    ar.classList.remove("revelando");
+    $("#quien").classList.add("oculto");
+    Sonido.revelar();
+    vibrar([40, 40, 80]);
+    chispas(arPos.vx || arMeta.x, arPos.vy || arMeta.y, 18, p.color, arPos.tam * 0.95);
+    if (!REDUCIDO) sprite.animate([{ transform: "scale(1)" }, { transform: "scale(1.15)" }, { transform: "scale(1)" }],
+      { duration: 450, easing: "cubic-bezier(.2,1.6,.4,1)" });
+    await espera(550);
+    if (!sigue()) return;
+    abrirEncuentro(p, desdeEnlace, false);
   }
 
   // Cinemática del legendario: franjas de cine, ventisca, temblor… y aparece
@@ -795,6 +870,9 @@
 
   function cerrarEncuentro() {
     cerrarCine();
+    turnoRevelar++;
+    $("#quien").classList.add("oculto");
+    ar.classList.remove("revelando");
     $("#encuentro").classList.add("oculto");
     $("#fondo-encuentro").classList.add("oculto");
     $("#mensaje-grande").classList.add("oculto");
@@ -948,6 +1026,13 @@
     pintarColor(caja, p);
     $("#ficha-num").textContent = num(p);
     const img = $("#ficha-img"); img.innerHTML = ""; img.appendChild(dibujoDe(p));
+    if (nuevo && !REDUCIDO) {
+      img.firstElementChild.animate([
+        { transform: "scale(0) rotate(-25deg)", opacity: 0 },
+        { transform: "scale(1.2) rotate(6deg)", opacity: 1, offset: 0.6 },
+        { transform: "scale(1) rotate(0)", opacity: 1 },
+      ], { duration: 700, delay: 250, easing: "cubic-bezier(.2,.9,.3,1.2)", fill: "backwards" });
+    }
     $("#ficha-nombre").textContent = p.nombre;
     const ft = $("#ficha-tipos"); ft.innerHTML = ""; ft.appendChild(chipsTipo(p.tipo));
     $("#ficha-desc").textContent = p.descripcion;
@@ -1024,12 +1109,15 @@
   /* ---------------- Medalla ---------------- */
   function prepararMedalla() {
     if (!completo()) { ir("pokedex"); return; }
-    $("#moneda-atras").textContent = LEG && estado.legendario ? LEG.emoji : "🎄";
+    const atras = $("#moneda-atras");
+    atras.innerHTML = "";
+    if (LEG && estado.legendario) atras.appendChild(dibujoDe(LEG)); else atras.textContent = "🎄";
     if (estado.nombre) mostrarCertificado(false);
     else {
       $("#form-nombre").classList.remove("oculto");
       $("#certificado").classList.add("oculto");
       $("#btn-foto").classList.add("oculto");
+      $("#btn-fama").classList.add("oculto");
     }
     setTimeout(() => { FX.confeti(innerWidth / 2, innerHeight * 0.3, 160); Sonido.villancico(); }, 250);
   }
@@ -1047,6 +1135,7 @@
     $("#form-nombre").classList.add("oculto");
     $("#certificado").classList.remove("oculto");
     $("#btn-foto").classList.remove("oculto");
+    $("#btn-fama").classList.remove("oculto");
     if (celebrar) { FX.confeti(innerWidth / 2, innerHeight * 0.4, 200); Sonido.atrapado(); }
   }
 
@@ -1171,14 +1260,6 @@
       rectRedondo(W / 2 - 420, 72, 840, 120, 40); cx.stroke();
       texto(CFG.titulo, W / 2, 134, 66, "#FFCB45", 780, 700, "#7a0c1d");
 
-      // El equipo: Pokémon atrapados a los lados y el legendario arriba
-      const equipo = LISTA.filter((p) => atrapado(p.id));
-      equipo.forEach((p, i) => {
-        const izq = i % 2 === 0, fila = Math.floor(i / 2);
-        insignia(p, izq ? 132 : W - 132, 560 + fila * 190, 78, false);
-      });
-      if (LEG && estado.legendario) insignia(LEG, W - 180, 375, 100, true);
-
       // Cartel de abajo con el nombre
       cx.save();
       cx.shadowColor = "rgba(0,0,0,.4)"; cx.shadowBlur = 18;
@@ -1190,6 +1271,60 @@
       texto("🏆 " + (estado.nombre || "Entrenador Pokémon"), W / 2, H - 220, 56, "#2a4fb0", W - 240);
       texto(estado.legendario ? "Maestro Pokémon Legendario" : "Maestro Pokémon Navideño", W / 2, H - 160, 38, "#E3263C", W - 240, 600);
       texto(CFG.salon + " · Navidad " + new Date().getFullYear(), W / 2, H - 112, 32, "#333", W - 240, 500);
+
+      // El equipo posando alrededor, como stickers (de arriba hacia abajo para que se encimen bien)
+      const pose = [];
+      LISTA.forEach((p, i) => { if (atrapado(p.id) && i < PUESTOS.length) pose.push([p, PUESTOS[i], i]); });
+      if (LEG && estado.legendario) pose.push([LEG, PUESTO_LEG, 9]);
+      pose.sort((a, b) => a[1][1] - b[1][1]).forEach(([p, pu, i]) => ponerPegatina(p, pu, ts, i));
+    }
+
+    // Dónde posa cada Pokémon: x, y (fracción de la foto), tamaño (fracción del ancho), giro
+    const PUESTOS = [
+      [0.20, 0.69, 0.31, -5], [0.165, 0.31, 0.23, -8], [0.14, 0.52, 0.23, 6],
+      [0.86, 0.52, 0.23, -6], [0.50, 0.745, 0.19, 0], [0.80, 0.70, 0.30, 4],
+      [0.36, 0.26, 0.15, -6], [0.64, 0.26, 0.15, 6],
+    ];
+    const PUESTO_LEG = [0.80, 0.29, 0.31, 8];
+    const pegs = {};
+
+    // Convierte la imagen en un sticker: borde blanco + sombra (se calcula una sola vez)
+    function pegatina(p, caja) {
+      const clave = p.id + "@" + caja;
+      if (pegs[clave]) return pegs[clave];
+      const im = imgs[p.id];
+      if (!im || !im.complete || !im.naturalWidth) return null;
+      const e = Math.min(caja / im.naturalWidth, caja / im.naturalHeight);
+      const w = Math.round(im.naturalWidth * e), h = Math.round(im.naturalHeight * e);
+      const b = Math.max(6, Math.round(caja * 0.032)), m = b + 34;
+      const sil = document.createElement("canvas"); sil.width = w; sil.height = h;
+      const sg = sil.getContext("2d");
+      sg.drawImage(im, 0, 0, w, h);
+      sg.globalCompositeOperation = "source-in";
+      sg.fillStyle = "#fff"; sg.fillRect(0, 0, w, h);
+      const st = document.createElement("canvas"); st.width = w + 2 * b; st.height = h + 2 * b;
+      const tg = st.getContext("2d");
+      for (let k = 0; k < 24; k++) { const a = (k / 24) * Math.PI * 2; tg.drawImage(sil, b + Math.cos(a) * b, b + Math.sin(a) * b); }
+      tg.drawImage(im, b, b, w, h);
+      const c = document.createElement("canvas"); c.width = st.width + 2 * m; c.height = st.height + 2 * m;
+      const g = c.getContext("2d");
+      g.shadowColor = p.legendario ? "rgba(255, 203, 69, .95)" : "rgba(0, 0, 0, .42)";
+      g.shadowBlur = p.legendario ? 34 : 18;
+      g.shadowOffsetY = p.legendario ? 0 : 10;
+      g.drawImage(st, m, m);
+      return (pegs[clave] = c);
+    }
+
+    function ponerPegatina(p, [fx, fy, ft, giro], ts, i) {
+      const caja = Math.round(W * ft);
+      const x = W * fx, y = H * fy + Math.sin(ts / 520 + i * 1.7) * 7;
+      const peg = pegatina(p, caja);
+      if (!peg) { insignia(p, x, y, caja * 0.36, !!p.legendario); return; }
+      cx.save();
+      cx.translate(x, y);
+      cx.rotate((giro * Math.PI) / 180 + Math.sin(ts / 900 + i) * 0.02);
+      cx.drawImage(peg, -peg.width / 2, -peg.height / 2);
+      cx.restore();
     }
 
     function cuadro(ts) {
@@ -1301,10 +1436,65 @@
     const p = POR_ID[id];
     if (atrapado(id)) { abrirFicha(p, false); return; }
     $("#fondo-encuentro").classList.remove("oculto");
-    moverAR(innerWidth / 2, innerHeight * 0.38, Math.min(220, innerWidth * 0.55));
-    mostrarPokemon(p);
-    abrirEncuentro(p, true);
+    moverAR(innerWidth / 2, innerHeight * 0.4, Math.min(250, innerWidth * 0.62));
+    revelar(p, true);
   }
+
+  /* ---------------- Órbita: los Pokémon giran alrededor de la Pokébola ---------------- */
+  const Orbita = (() => {
+    const cont = $("#orbita");
+    let items = [], vivo = false, firma = "";
+    function pintar() {
+      const todos = LISTA.concat(LEG ? [LEG] : []);
+      const f = todos.map((p) => p.id + (esAtrapado(p) ? 1 : 0)).join();
+      if (f === firma) return;
+      firma = f;
+      cont.innerHTML = "";
+      items = todos.map((p) => {
+        const el = document.createElement("div");
+        const ok = esAtrapado(p);
+        el.className = "orb" + (ok ? "" : " misterio") + (p.legendario ? " leg" : "");
+        pintarColor(el, p);
+        const d = dibujoDe(p);
+        if (!ok) d.alt = "";
+        el.appendChild(d);
+        cont.appendChild(el);
+        return el;
+      });
+      if (!vivo) cuadro(performance.now(), true);
+    }
+    function cuadro(ts, unaVez) {
+      if (!vivo && !unaVez) return;
+      const n = items.length;
+      const rx = Math.min(165, (innerWidth - 74) / 2), ry = 48;
+      const vel = REDUCIDO ? 0 : 0.42;
+      items.forEach((el, i) => {
+        const a = (ts / 1000) * vel + (i / n) * Math.PI * 2;
+        const s = Math.sin(a), c = Math.cos(a), k = (s + 1) / 2;   // k = 1 delante, 0 detrás
+        el.style.transform = `translate(${(c * rx).toFixed(1)}px, ${(s * ry + 6).toFixed(1)}px) scale(${(0.62 + 0.45 * k).toFixed(3)})`;
+        el.style.zIndex = s > 0 ? 6 : 1;
+        el.style.opacity = (0.45 + 0.55 * k).toFixed(2);
+      });
+      if (!unaVez) requestAnimationFrame(cuadro);
+    }
+    return {
+      pintar,
+      iniciar() { if (!vivo) { vivo = true; requestAnimationFrame(cuadro); } },
+      parar() { vivo = false; },
+    };
+  })();
+
+  // Tocar la Pokébola de la portada: se menea y suelta chispas
+  $(".hero-bola").addEventListener("click", () => {
+    Sonido.iniciar();
+    Sonido.pokedex();
+    const pb = $(".hero-bola > .pb");
+    const r = pb.getBoundingClientRect();
+    chispas(r.left + r.width / 2, r.top + r.height / 2, 16, "#FFCB45", 130);
+    pb.animate([{ transform: "rotate(0)" }, { transform: "rotate(-18deg)" }, { transform: "rotate(14deg)" },
+      { transform: "rotate(-6deg)" }, { transform: "rotate(0)" }], { duration: 600, easing: "ease-in-out" });
+    vibrar(30);
+  });
 
   /* ---------------- Cielo, Pokébolas e intro ---------------- */
   function prepararEscena() {
@@ -1353,6 +1543,142 @@
     el.remove();
   }
 
+  /* ---------------- 🏆 Salón de la Fama ---------------- */
+  const Fama = (() => {
+    const cont = $("#fama"), esc = $("#fama-escenario"), cartel = $("#fama-cartel"), final = $("#fama-final");
+    let turno = 0, alTerminar = null;
+
+    function crear(p, tam) {
+      const el = document.createElement("div");
+      el.className = "fama-poke" + (p.legendario ? " leg" : "");
+      el.style.width = el.style.height = tam + "px";
+      pintarColor(el, p);
+      el.appendChild(dibujoDe(p));
+      esc.appendChild(el);
+      return el;
+    }
+    function pedestal(x, y, w) {
+      const d = document.createElement("div");
+      d.className = "fama-pedestal";
+      d.style.width = w + "px";
+      d.style.transform = T(x, y);
+      esc.prepend(d);
+      d.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, fill: "both" });
+    }
+    function anunciar(texto, color) {
+      cartel.textContent = texto;
+      cartel.style.setProperty("--c", color || "rgba(255,255,255,.5)");
+      cartel.animate([{ opacity: 0, transform: "scale(.6)" }, { opacity: 1, transform: "scale(1)" }],
+        { duration: 320, easing: "cubic-bezier(.2,1.5,.4,1)", fill: "both" });
+    }
+    const apagarCartel = () => cartel.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: "forwards" });
+
+    async function mostrar(listo) {
+      const t = ++turno;
+      const sigue = () => t === turno;
+      alTerminar = listo || null;
+      esc.innerHTML = "";
+      cartel.textContent = "";
+      final.classList.add("oculto");
+      $("#fama-listo").classList.add("oculto");
+      $("#fama-saltar").classList.remove("oculto");
+      $("#fama-sub").textContent = "El equipo de " + (estado.nombre || "Entrenador");
+      cont.classList.remove("oculto");
+      document.body.classList.add("con-fama");
+      Sonido.iniciar();
+      Sonido.fanfarria();
+
+      const W = innerWidth, H = innerHeight;
+      const equipo = LISTA.filter((p) => atrapado(p.id));
+      const cols = 3, filas = Math.max(1, Math.ceil(equipo.length / cols));
+      const s = Math.min(W / 3.3, H * 0.12, 120);                   // tamaño final en la fila
+      const yFila = (f) => H * 0.55 + f * s * 1.02;
+      const grande = Math.min(W * 0.56, H * 0.27, 240);              // tamaño bajo el reflector
+      const cx = W / 2, cy = H * 0.33;
+      cartel.style.top = (cy + grande * 0.5) + "px";
+
+      await espera(REDUCIDO ? 200 : 1000);
+      for (let i = 0; i < equipo.length; i++) {
+        if (!sigue()) return;
+        const p = equipo[i];
+        const el = crear(p, grande);
+        anunciar(p.nombre, p.color);
+        Sonido.ding(i);
+        vibrar(20);
+        await el.animate([
+          { transform: T(cx, cy, "scale(0) rotate(-30deg)"), opacity: 0 },
+          { transform: T(cx, cy, "scale(1.12) rotate(4deg)"), opacity: 1, offset: 0.65 },
+          { transform: T(cx, cy, "scale(1)"), opacity: 1 },
+        ], { duration: 420, easing: "ease-out", fill: "forwards" }).finished;
+        chispas(cx, cy, 14, p.color, grande * 0.6);
+        await espera(REDUCIDO ? 100 : 420);
+        if (!sigue()) return;
+        const col = i % cols, fila = Math.floor(i / cols);
+        const enFila = Math.min(cols, equipo.length - fila * cols);
+        const x = W / 2 + (col - (enFila - 1) / 2) * (W / cols) * 0.95, y = yFila(fila);
+        apagarCartel();
+        el.animate([{ transform: T(cx, cy, "scale(1)") }, { transform: T(x, y, `scale(${(s / grande).toFixed(3)})`) }],
+          { duration: 380, easing: "cubic-bezier(.5,0,.2,1)", fill: "forwards" });
+        await espera(380);
+        pedestal(x, y + s * 0.46, s * 0.95);
+      }
+
+      if (LEG && estado.legendario) {
+        if (!sigue()) return;
+        anunciar("¡Y el legendario…!", "#7FD8FF");
+        Sonido.misterio();
+        await espera(REDUCIDO ? 200 : 1100);
+        if (!sigue()) return;
+        destelloPantalla(700);
+        Sonido.revelar();
+        vibrar([60, 40, 120]);
+        const g2 = grande * 1.15;
+        const el = crear(LEG, g2);
+        anunciar(LEG.nombre, "#FFCB45");
+        await el.animate([
+          { transform: T(cx, cy, "scale(0)"), opacity: 0 },
+          { transform: T(cx, cy, "scale(1.18)"), opacity: 1, offset: 0.6 },
+          { transform: T(cx, cy, "scale(1)"), opacity: 1 },
+        ], { duration: 650, easing: "ease-out", fill: "forwards" }).finished;
+        chispas(cx, cy, 22, "#7FD8FF", g2 * 0.7);
+        chispas(cx, cy, 16, "#FFCB45", g2 * 0.5);
+        await espera(REDUCIDO ? 100 : 900);
+        if (!sigue()) return;
+        const sl = Math.min(W * 0.46, H * 0.2, 190);
+        apagarCartel();
+        el.animate([{ transform: T(cx, cy, "scale(1)") }, { transform: T(W / 2, H * 0.3, `scale(${(sl / g2).toFixed(3)})`) }],
+          { duration: 450, easing: "cubic-bezier(.5,0,.2,1)", fill: "forwards" });
+        await espera(450);
+      }
+
+      if (!sigue()) return;
+      final.style.top = (yFila(filas - 1) + s / 2 + 16) + "px";
+      final.style.bottom = "auto";
+      $("#fama-nombre").textContent = "🏆 " + (estado.nombre || "Entrenador Pokémon");
+      $("#fama-rango").textContent = LEG && estado.legendario ? "Maestro Pokémon Legendario" : "Maestro Pokémon Navideño";
+      final.classList.remove("oculto");
+      Sonido.atrapado();
+      FX.confeti(W * 0.2, H * 0.45, 140);
+      setTimeout(() => sigue() && FX.confeti(W * 0.8, H * 0.45, 140), 350);
+      setTimeout(() => sigue() && FX.confeti(W / 2, H * 0.25, 160), 800);
+      $("#fama-saltar").classList.add("oculto");
+      $("#fama-listo").classList.remove("oculto");
+    }
+
+    function cerrar() {
+      turno++;
+      cont.classList.add("oculto");
+      document.body.classList.remove("con-fama");
+      esc.innerHTML = "";
+      const f = alTerminar;
+      alTerminar = null;
+      if (f) f();
+    }
+    $("#fama-saltar").addEventListener("click", cerrar);
+    $("#fama-listo").addEventListener("click", cerrar);
+    return { mostrar };
+  })();
+
   /* ---------------- Botones ---------------- */
   $("#btn-camara").addEventListener("click", iniciarCamara);
   $("#btn-seguir").addEventListener("click", iniciarCamara);
@@ -1369,6 +1695,7 @@
     if (p && pantalla === "camara") burbuja("¡Aquí te espero! 👋");
   });
   $("#ficha-cerrar").addEventListener("click", cerrarFicha);
+  $("#btn-fama").addEventListener("click", () => Fama.mostrar());
   $("#ficha-accion").addEventListener("click", () => { const a = accionFicha; cerrarFicha(); if (a) a(); });
   $("#ficha").addEventListener("click", (e) => { if (e.target.id === "ficha") cerrarFicha(); });
   $("#btn-reiniciar").addEventListener("click", () => {
@@ -1381,7 +1708,8 @@
     const n = $("#nombre").value.trim();
     if (!n) { $("#nombre").focus(); return; }
     estado.nombre = n; estado.fecha = Date.now(); guardar();
-    mostrarCertificado(true);
+    $("#nombre").blur();
+    Fama.mostrar(() => mostrarCertificado(true));
   });
   const btnSonido = $("#btn-sonido");
   const pintarSonido = () => { btnSonido.textContent = estado.sonido ? "🔊" : "🔇"; };
@@ -1408,6 +1736,7 @@
   llenarTextos();
   pintarSonido();
   actualizarProgreso();
+  Orbita.iniciar();
   prepararDetector();
   intro();
   revisarEnlace();

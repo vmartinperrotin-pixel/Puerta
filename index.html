@@ -54,6 +54,7 @@
         <div class="anillo"></div>
         <div class="hero-pb"></div>
         <div class="gorro"></div><span class="pompon"></span>
+        <div class="orbita" id="orbita"></div>
       </div>
 
       <p class="sobretitulo">Concurso de puertas navideñas</p>
@@ -73,7 +74,9 @@
       <p id="aviso-camara" class="aviso glass oculto"></p>
     </main>
 
-    <footer class="pie">Hecho con ❤️ por <b data-texto="salon"></b></footer>
+    <footer class="pie">Hecho con ❤️ por <b data-texto="salon"></b>
+      <small>Proyecto escolar sin fines de lucro hecho por fans. Pokémon y sus personajes pertenecen a Nintendo, Creatures y Game Freak.</small>
+    </footer>
   </section>
 
   <!-- ================= CÁMARA ================= -->
@@ -162,6 +165,7 @@
       </div>
 
       <button class="btn btn-primario btn-xl oculto" id="btn-foto" data-ir="foto">📸 Tómate una foto con tu equipo</button>
+      <button class="btn btn-texto oculto" id="btn-fama">🏆 Ver otra vez el Salón de la Fama</button>
     </div>
   </section>
 
@@ -200,6 +204,7 @@
     <div class="ar-pilar"></div>
     <div class="ar-rayos"></div>
     <div class="ar-halo"></div>
+    <div class="ar-orbita"><i></i><i></i><i></i></div>
     <div class="ar-onda"></div><div class="ar-onda o2"></div>
     <div class="sombra"></div>
     <div class="sprite" id="sprite"><div class="cuerpo" id="sprite-cuerpo"></div></div>
@@ -225,6 +230,26 @@
 
   <div id="mensaje-grande" class="banner oculto" aria-live="polite"><span></span></div>
 
+  <div id="quien" class="quien oculto" aria-hidden="true"><span>¿Quién es ese</span><b>Pokémon?</b></div>
+
+  <!-- ================= SALÓN DE LA FAMA ================= -->
+  <div id="fama" class="fama oculto" role="dialog" aria-label="Salón de la Fama">
+    <div class="fama-luces"></div>
+    <div class="fama-rayos"></div>
+    <p class="fama-titulo">Salón de la Fama</p>
+    <p class="fama-sub" id="fama-sub"></p>
+    <div id="fama-escenario"></div>
+    <p class="fama-cartel" id="fama-cartel"></p>
+    <div class="fama-final oculto" id="fama-final">
+      <p class="fama-nombre" id="fama-nombre"></p>
+      <p class="fama-rango" id="fama-rango"></p>
+    </div>
+    <div class="fama-pie">
+      <button class="btn btn-texto" id="fama-saltar">Saltar ⏭</button>
+      <button class="btn btn-oro btn-xl oculto" id="fama-listo">🏅 Ver mi medalla</button>
+    </div>
+  </div>
+
   <!-- ================= FICHA DE POKÉDEX ================= -->
   <div id="ficha" class="modal oculto" role="dialog" aria-modal="true">
     <div class="dex" id="ficha-caja">
@@ -235,6 +260,7 @@
       </div>
       <div class="dex-pantalla" id="ficha-pantalla">
         <div class="dex-rejilla"></div>
+        <div class="dex-rayos"></div>
         <div class="dex-scan"></div>
         <div class="ficha-img" id="ficha-img"></div>
         <span class="sello oculto" id="ficha-nuevo">¡NUEVO!</span>

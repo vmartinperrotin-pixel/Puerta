@@ -37,7 +37,7 @@ window.CONFIG = {
       id: "pikachu",
       nombre: "Pikachu Santa",
       emoji: "⚡",
-      imagen: "",
+      imagen: "img/pikachu.webp",
       color: "#F7D02C",
       tipo: "Eléctrico · Navideño",
       descripcion:
@@ -49,7 +49,7 @@ window.CONFIG = {
       id: "delibird",
       nombre: "Delibird",
       emoji: "🎁",
-      imagen: "",
+      imagen: "img/delibird.webp",
       color: "#E3350D",
       tipo: "Hielo · Volador",
       descripcion:
@@ -61,7 +61,7 @@ window.CONFIG = {
       id: "stantler",
       nombre: "Stantler",
       emoji: "🦌",
-      imagen: "",
+      imagen: "img/stantler.webp",
       color: "#B5651D",
       tipo: "Normal",
       descripcion:
@@ -73,7 +73,7 @@ window.CONFIG = {
       id: "snover",
       nombre: "Snover",
       emoji: "🎄",
-      imagen: "",
+      imagen: "img/snover.webp",
       color: "#3FA34D",
       tipo: "Planta · Hielo",
       descripcion:
@@ -85,7 +85,7 @@ window.CONFIG = {
       id: "vulpix",
       nombre: "Vulpix de Alola",
       emoji: "❄️",
-      imagen: "",
+      imagen: "img/vulpix.webp",
       color: "#7CC8F2",
       tipo: "Hielo",
       descripcion:
@@ -97,7 +97,7 @@ window.CONFIG = {
       id: "snorlax",
       nombre: "Snorlax",
       emoji: "😴",
-      imagen: "",
+      imagen: "img/snorlax.webp",
       color: "#3B6E8F",
       tipo: "Normal",
       descripcion:
@@ -114,7 +114,7 @@ window.CONFIG = {
     id: "articuno",
     nombre: "Articuno",
     emoji: "🐦",
-    imagen: "",
+    imagen: "img/articuno.webp",
     color: "#5BC0EB",
     tipo: "Hielo · Volador · Legendario",
     descripcion:
