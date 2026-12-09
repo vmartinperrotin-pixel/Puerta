@@ -1034,8 +1034,8 @@ function pintarCrear() {
       <div class="campo"><label for="c-nombre">Nombre del intercambio</label>
         <input id="c-nombre" type="text" maxlength="60" value="Intercambio de Navidad ${new Date().getFullYear()}" required></div>
       <div class="dos">
-        <div class="campo"><label for="c-fecha">Día de la entrega</label><input id="c-fecha" type="date"></div>
-        <div class="campo"><label for="c-presu">Presupuesto</label><input id="c-presu" type="text" maxlength="30" placeholder="20 €"></div>
+        <div class="campo"><label for="c-fecha">Día de la entrega</label><input id="c-fecha" type="date" value="${new Date().getFullYear()}-12-18"></div>
+        <div class="campo"><label for="c-presu">Presupuesto</label><input id="c-presu" type="text" maxlength="30" value="$300" placeholder="$300"></div>
       </div>
       <div class="campo"><label for="c-esperados">¿Cuántas personas sois?</label>
         <input id="c-esperados" type="number" min="3" max="200" value="18" inputmode="numeric"></div>
