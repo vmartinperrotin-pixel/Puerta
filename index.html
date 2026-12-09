@@ -1,334 +1,89 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0a0f2c">
-  <meta name="description" content="Poké-Cámara Navideña: apunta la cámara a nuestra puerta y atrapa a los Pokémon navideños.">
-  <title>Poké-Cámara Navideña</title>
-  <link rel="icon" type="image/png" sizes="48x48" href="img/icono-48.png">
-  <link rel="icon" type="image/png" sizes="192x192" href="img/icono-192.png">
-  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
-  <link rel="manifest" href="manifest.webmanifest">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Poké-Cámara">
-  <!-- Vista previa al compartir el enlace (WhatsApp, Instagram, etc.) -->
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Poké-Cámara Navideña">
-  <meta property="og:title" content="Poké-Cámara Navideña">
-  <meta property="og:description" content="Apunta la cámara a nuestra puerta, lanza la Pokébola y ¡salva la Navidad!">
-  <meta property="og:url" content="https://vmartinperrotin-pixel.github.io/Puerta/">
-  <meta property="og:image" content="https://vmartinperrotin-pixel.github.io/Puerta/img/og.jpg">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Pokébola con gorro navideño y los Pokémon de nuestra puerta">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Poké-Cámara Navideña">
-  <meta name="twitter:description" content="Apunta la cámara a nuestra puerta, lanza la Pokébola y ¡salva la Navidad!">
-  <meta name="twitter:image" content="https://vmartinperrotin-pixel.github.io/Puerta/img/og.jpg">
-  <link rel="preload" href="fonts/fredoka-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/estilo.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intercambio de Navidad</title>
+<meta name="description" content="Intercambio de regalos (amigo secreto) para tu grupo: únete con tu nombre, cuenta lo que te gusta, descubre a quién le regalas y, si quieres cambiar, juégatelo en un duelo de carbón, papel de regalo o tijeras.">
+<meta name="theme-color" content="#0f3d2e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='8' y='26' width='48' height='32' rx='4' fill='%23c8283c'/%3E%3Crect x='4' y='18' width='56' height='12' rx='3' fill='%23e03a4e'/%3E%3Crect x='28' y='18' width='8' height='40' fill='%23f2c14e'/%3E%3Cpath d='M32 18c-6-12-20-10-14 0M32 18c6-12 20-10 14 0' stroke='%23f2c14e' stroke-width='4' fill='none'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="css/estilos.css">
 </head>
 <body>
-  <!-- Plantilla de Pokébola (se copia donde se necesita) -->
-  <template id="tpl-pb">
-    <div class="pb"><div class="pb-arriba"></div><div class="pb-abajo"></div><div class="pb-banda"></div><div class="pb-boton"></div></div>
-  </template>
+<div class="nieve" aria-hidden="true"></div>
 
-  <!-- Cielo de invierno -->
-  <div class="cielo" aria-hidden="true">
-    <div class="aurora a1"></div><div class="aurora a2"></div><div class="aurora a3"></div>
-    <div class="estrellas e1"></div><div class="estrellas e2"></div>
-    <svg class="colinas" viewBox="0 0 400 120" preserveAspectRatio="none">
-      <path d="M0 70 Q60 40 120 62 T240 58 T400 50 V120 H0Z" fill="#c9dcff" opacity=".14"/>
-      <g fill="#0a1533" opacity=".55">
-        <path d="M52 62 l10 -26 l10 26z"/><path d="M60 64 l7 -18 l7 18z"/>
-        <path d="M300 56 l12 -30 l12 30z"/><path d="M318 58 l8 -20 l8 20z"/>
-        <path d="M196 60 l9 -22 l9 22z"/>
-      </g>
-      <path d="M0 92 Q80 64 170 86 T330 80 T400 76 V120 H0Z" fill="#b9cdf5" opacity=".2"/>
-      <path d="M0 106 Q100 92 200 104 T400 98 V120 H0Z" fill="#dfe9ff" opacity=".28"/>
-    </svg>
-  </div>
+<svg class="guirnalda" viewBox="0 0 1200 70" preserveAspectRatio="none" aria-hidden="true">
+  <path d="M0 8 Q 100 52 200 14 T 400 14 T 600 14 T 800 14 T 1000 14 T 1200 8" fill="none" stroke="#0a2a20" stroke-width="3"/>
+  <g>
+    <circle cx="60" cy="34" r="9" fill="#c8283c"/><circle cx="150" cy="38" r="8" fill="#f2c14e"/>
+    <circle cx="260" cy="34" r="9" fill="#fff"/><circle cx="350" cy="38" r="8" fill="#c8283c"/>
+    <circle cx="460" cy="34" r="9" fill="#f2c14e"/><circle cx="550" cy="38" r="8" fill="#fff"/>
+    <circle cx="660" cy="34" r="9" fill="#c8283c"/><circle cx="750" cy="38" r="8" fill="#f2c14e"/>
+    <circle cx="860" cy="34" r="9" fill="#fff"/><circle cx="950" cy="38" r="8" fill="#c8283c"/>
+    <circle cx="1060" cy="34" r="9" fill="#f2c14e"/><circle cx="1150" cy="30" r="8" fill="#fff"/>
+  </g>
+</svg>
 
-  <!-- Nieve y confeti -->
-  <canvas id="fx" aria-hidden="true"></canvas>
+<header class="cab" id="cab">
+  <h1 id="titulo">Intercambio de Navidad</h1>
+  <p class="chips" id="chips"></p>
+</header>
 
-  <!-- Intro: se toca la Pokébola, se abre y empieza todo -->
-  <div id="intro" class="intro oculto" role="dialog" aria-label="Bienvenida">
-    <div class="intro-textos">
-      <p class="sobretitulo" id="intro-sobre">Concurso de puertas navideñas</p>
-      <p class="titulo"><span class="t1" data-texto="titulo1">Poké-Cámara</span><span class="t2" data-texto="titulo2">Navideña</span></p>
-    </div>
-    <button class="ib-btn" id="intro-bola" aria-label="Tocar la Pokébola para empezar">
-      <span class="ib-rayos" aria-hidden="true"></span>
-      <span class="ib-aura" aria-hidden="true"></span>
-      <span class="ib-sombra" aria-hidden="true"></span>
-      <span class="ib" id="ib" aria-hidden="true">
-        <span class="ib-abajo"></span>
-        <span class="ib-luz" id="ib-luz"></span>
-        <span class="ib-haz" id="ib-haz"></span>
-        <span class="ib-arriba" id="ib-arriba"><span class="ib-gorro"></span><span class="ib-pompon"></span></span>
-        <span class="ib-boton" id="ib-boton"></span>
-      </span>
-      <span class="ib-destello" id="ib-destello" aria-hidden="true"></span>
-    </button>
-    <p class="intro-toca" id="intro-toca">Toca la Pokébola para empezar</p>
-    <p class="intro-msg oculto" id="intro-msg" aria-live="polite"></p>
-    <button class="intro-saltar oculto" id="intro-saltar">Saltar ⏭</button>
-    <div class="intro-flash" id="intro-flash" aria-hidden="true"></div>
-  </div>
+<main id="app" class="app" aria-live="polite">
+  <div class="tarjeta cargando"><span class="girando" aria-hidden="true"></span> Cargando…</div>
+</main>
 
-  <!-- ================= PORTADA ================= -->
-  <section id="inicio" class="pantalla activa">
-    <header class="barra-top">
-      <span class="chip glass">🎄 <span data-texto="salon"></span></span>
-    </header>
+<section id="duelo" class="capa" hidden role="dialog" aria-modal="true" aria-label="Duelo"></section>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-    <main class="hero">
-      <div class="hero-bola" aria-hidden="true">
-        <div class="halo"></div>
-        <div class="anillo"></div>
-        <div class="hero-pb"></div>
-        <div class="gorro"></div><span class="pompon"></span>
-        <div class="orbita" id="orbita"></div>
-      </div>
+<footer class="pie" id="pie"></footer>
 
-      <p class="sobretitulo">Concurso de puertas navideñas</p>
-      <h1 class="titulo"><span class="t1" data-texto="titulo1">Poké-Cámara</span><span class="t2" data-texto="titulo2">Navideña</span></h1>
+<!-- Dibujos reutilizables -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <pattern id="rayas" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
+      <rect width="9" height="9" fill="#c8283c"/><rect width="4" height="9" fill="#fff"/>
+    </pattern>
+    <symbol id="i-carbon" viewBox="0 0 64 64">
+      <ellipse cx="32" cy="56" rx="22" ry="4" fill="#000" opacity=".18"/>
+      <polygon points="8,40 16,20 33,11 51,17 58,35 49,51 25,54" fill="#24242a"/>
+      <polygon points="16,20 33,11 35,29 20,33" fill="#4b4b55"/>
+      <polygon points="33,11 51,17 45,31 35,29" fill="#393941"/>
+      <polygon points="20,33 35,29 45,31 41,46 25,47" fill="#2f2f36"/>
+      <polygon points="45,31 51,17 58,35 49,51 41,46" fill="#1b1b20"/>
+      <path d="M19 23 L31 15" stroke="#9a9aa6" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="44" cy="44" r="3" fill="#ff8a3d"/><circle cx="44" cy="44" r="6" fill="#ff8a3d" opacity=".25"/>
+    </symbol>
+    <symbol id="i-papel" viewBox="0 0 64 64">
+      <ellipse cx="32" cy="57" rx="22" ry="4" fill="#000" opacity=".18"/>
+      <path d="M10 14 H44 V52 H14 Q10 52 10 48 Z" fill="url(#rayas)"/>
+      <path d="M10 14 H44 V52 H14 Q10 52 10 48 Z" fill="none" stroke="#8e1a2a" stroke-width="2"/>
+      <rect x="42" y="8" width="13" height="48" rx="6.5" fill="#a91f33"/>
+      <rect x="45" y="8" width="3" height="48" fill="#fff" opacity=".35"/>
+      <ellipse cx="48.5" cy="9" rx="6.5" ry="3" fill="#f2c14e"/>
+      <ellipse cx="48.5" cy="9" rx="2.5" ry="1.2" fill="#8a6a14"/>
+    </symbol>
+    <symbol id="i-tijeras" viewBox="0 0 64 64">
+      <ellipse cx="32" cy="58" rx="20" ry="3.5" fill="#000" opacity=".18"/>
+      <path d="M32 34 L13 6" stroke="#e8edf1" stroke-width="7" stroke-linecap="round"/>
+      <path d="M32 34 L51 6" stroke="#b9c3cc" stroke-width="7" stroke-linecap="round"/>
+      <path d="M32 34 L22 43 M32 34 L42 43" stroke="#c8283c" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="19" cy="49" r="8" fill="none" stroke="#c8283c" stroke-width="5"/>
+      <circle cx="45" cy="49" r="8" fill="none" stroke="#c8283c" stroke-width="5"/>
+      <circle cx="32" cy="34" r="3.5" fill="#f2c14e"/>
+    </symbol>
+    <symbol id="i-regalo" viewBox="0 0 64 64">
+      <rect x="8" y="26" width="48" height="32" rx="4" fill="#c8283c"/>
+      <rect x="4" y="18" width="56" height="12" rx="3" fill="#e03a4e"/>
+      <rect x="28" y="18" width="8" height="40" fill="#f2c14e"/>
+      <path d="M32 18c-6-12-20-10-14 0M32 18c6-12 20-10 14 0" stroke="#f2c14e" stroke-width="4" fill="none" stroke-linecap="round"/>
+    </symbol>
+  </defs>
+</svg>
 
-      <p class="historia glass" data-texto="historia"></p>
-
-      <ol class="pasos">
-        <li><span class="ico glass">📷</span><b>Activa</b>la cámara</li>
-        <li><span class="ico glass">🎯</span><b>Apunta</b>a las esferas</li>
-        <li><span class="ico glass"><span class="pb pb-mini" aria-hidden="true"><span class="pb-arriba"></span><span class="pb-abajo"></span><span class="pb-banda"></span><span class="pb-boton"></span></span></span><b>Lanza</b>la Pokébola</li>
-      </ol>
-
-      <button id="btn-camara" class="btn btn-primario btn-xl">📷 Activar Poké-Cámara</button>
-      <button class="btn btn-glass" data-ir="pokedex"><span class="pips" data-pips></span>&nbsp; Mi Pokédex</button>
-
-      <p id="aviso-camara" class="aviso glass oculto"></p>
-    </main>
-
-    <footer class="pie">Hecho con ❤️ por <b data-texto="salon"></b>
-      <small>Proyecto escolar sin fines de lucro hecho por fans. Pokémon y sus personajes pertenecen a Nintendo, Creatures y Game Freak.</small>
-    </footer>
-  </section>
-
-  <!-- ================= CÁMARA ================= -->
-  <section id="camara" class="pantalla">
-    <video id="video" playsinline muted autoplay></video>
-    <div class="vineta"></div>
-
-    <div class="hud-arriba glass-oscuro">
-      <button class="btn-icono" id="btn-salir" aria-label="Salir">✕</button>
-      <div class="hud-centro">
-        <span class="hud-titulo">POKÉ-CÁMARA</span>
-        <span class="pips" data-pips></span>
-      </div>
-      <button class="btn-icono" data-ir="pokedex" aria-label="Pokédex">📖</button>
-    </div>
-
-    <div class="mira" id="mira" aria-hidden="true">
-      <i></i><i></i><i></i><i></i>
-      <div class="radar"></div>
-      <div class="punto"></div>
-    </div>
-
-    <div class="hud-abajo"><p class="hud-texto glass-oscuro" id="hud-texto">Apunta a una esfera de la puerta 🎄</p></div>
-  </section>
-
-  <!-- ================= POKÉDEX ================= -->
-  <section id="pokedex" class="pantalla">
-    <div class="barra-dex">
-      <button class="btn-icono" data-volver aria-label="Volver">←</button>
-      <h2>Pokédex Navideña</h2>
-      <span class="lente"></span>
-    </div>
-
-    <div class="dex-cuerpo">
-      <div class="resumen glass">
-        <svg class="anillo-prog" viewBox="0 0 120 120" aria-hidden="true">
-          <circle class="fondo" cx="60" cy="60" r="52"/>
-          <circle class="valor" id="anillo-valor" cx="60" cy="60" r="52"/>
-        </svg>
-        <div class="resumen-texto">
-          <b class="progreso"></b>
-          <span>Pokémon encontrados</span>
-          <span class="pips" data-pips></span>
-        </div>
-      </div>
-
-      <div class="grid" id="grid"></div>
-
-      <button class="btn btn-oro btn-xl oculto" id="btn-ir-medalla" data-ir="medalla">🏅 ¡Recibir mi medalla!</button>
-      <button class="btn btn-oro btn-xl oculto" id="btn-buscar-leg">⭐ ¡Buscar al legendario!</button>
-      <button class="btn btn-primario" id="btn-seguir">📷 Seguir buscando</button>
-      <button class="btn btn-texto oculto" id="btn-saltar" data-ir="medalla">¿No encuentras el QR grande? Ir a la medalla</button>
-      <button class="btn btn-texto" id="btn-reiniciar">Reiniciar progreso</button>
-    </div>
-  </section>
-
-  <!-- ================= MEDALLA ================= -->
-  <section id="medalla" class="pantalla">
-    <div class="barra-dex">
-      <button class="btn-icono" data-ir="pokedex" aria-label="Volver">←</button>
-      <h2>¡Misión cumplida!</h2>
-      <span class="lente"></span>
-    </div>
-
-    <div class="medalla-cuerpo">
-      <div class="medalla3d" aria-hidden="true">
-        <div class="cinta izq"></div><div class="cinta der"></div>
-        <div class="moneda"><div class="cara frente">⭐</div><div class="cara atras" id="moneda-atras">🎄</div></div>
-      </div>
-
-      <form id="form-nombre" class="form-nombre">
-        <label for="nombre">Escribe tu nombre para tu medalla:</label>
-        <input id="nombre" maxlength="40" autocomplete="name" placeholder="Tu nombre">
-        <button class="btn btn-oro btn-xl" type="submit">✨ Grabar medalla</button>
-      </form>
-
-      <div class="certificado oculto" id="certificado">
-        <p class="cert-titulo">Medalla Navideña</p>
-        <p>Se otorga a</p>
-        <p class="cert-nombre" id="cert-nombre"></p>
-        <p id="cert-logro"></p>
-        <p class="cert-rango" id="cert-rango"></p>
-        <p class="cert-fecha" id="cert-fecha"></p>
-        <p class="cert-mensaje" data-texto="mensajeFinal"></p>
-        <span class="cert-sello" aria-hidden="true">★</span>
-      </div>
-
-      <button class="btn btn-primario btn-xl oculto" id="btn-foto" data-ir="foto">📸 Tómate una foto con tu equipo</button>
-      <button class="btn btn-texto oculto" id="btn-fama">🏆 Ver otra vez el Salón de la Fama</button>
-    </div>
-  </section>
-
-  <!-- ================= FOTO RECUERDO ================= -->
-  <section id="foto" class="pantalla">
-    <div class="foto-marco">
-      <video id="foto-video" playsinline muted autoplay></video>
-      <canvas id="foto-lienzo"></canvas>
-      <img id="foto-resultado" class="oculto" alt="Tu foto navideña">
-      <div class="foto-cuenta oculto" id="foto-cuenta"></div>
-      <div class="foto-flash" id="foto-flash"></div>
-      <p class="foto-error glass-oscuro oculto" id="foto-error"></p>
-    </div>
-
-    <div class="foto-controles" id="foto-controles">
-      <button class="btn-icono" data-ir="medalla" aria-label="Salir">✕</button>
-      <button class="disparador" id="foto-disparar" aria-label="Tomar foto"></button>
-      <button class="btn-icono" id="foto-girar" aria-label="Cambiar cámara">🔄</button>
-    </div>
-
-    <div class="foto-acciones oculto" id="foto-acciones">
-      <button class="btn btn-oro" id="foto-guardar">⬇️ Guardar foto</button>
-      <button class="btn btn-glass oculto" id="foto-compartir">📤 Compartir</button>
-      <p class="foto-tip">En iPhone también puedes mantener presionada la foto para guardarla.</p>
-      <div class="foto-fila">
-        <button class="btn btn-texto" id="foto-otra">🔄 Tomar otra</button>
-        <button class="btn btn-texto" data-ir="medalla">🏅 Volver a mi medalla</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- ================= CAPA DE REALIDAD AUMENTADA ================= -->
-  <div id="fondo-encuentro" class="fondo-encuentro oculto"></div>
-
-  <div id="ar" class="ar oculto" aria-hidden="true">
-    <div class="ar-pilar"></div>
-    <div class="ar-rayos"></div>
-    <div class="ar-halo"></div>
-    <div class="ar-orbita"><i></i><i></i><i></i></div>
-    <div class="ar-onda"></div><div class="ar-onda o2"></div>
-    <div class="sombra"></div>
-    <div class="sprite" id="sprite"><div class="cuerpo" id="sprite-cuerpo"></div></div>
-    <div class="ar-diana" id="diana"><i class="aro"></i><i class="nucleo" id="diana-nucleo"></i></div>
-    <div class="placa" id="placa"><span id="placa-nombre"></span><span class="tipos" id="placa-tipos"></span></div>
-    <div class="burbuja oculto" id="burbuja"></div>
-  </div>
-
-  <!-- Encuentro: cartel arriba y la Pokébola abajo, lista para lanzarla con el dedo -->
-  <div id="encuentro" class="encuentro oculto" role="dialog" aria-live="polite" aria-labelledby="enc-nombre">
-    <div class="enc-cartel" id="enc-cartel">
-      <p class="enc-sobre" id="enc-sobre">¡Un Pokémon salvaje apareció!</p>
-      <h3 class="enc-nombre" id="enc-nombre"></h3>
-      <div class="tipos" id="enc-tipos"></div>
-    </div>
-    <div class="enc-dock" id="enc-dock">
-      <p class="enc-pista" id="enc-pista">Desliza la Pokébola hacia arriba</p>
-      <div class="enc-base" id="enc-base" aria-hidden="true"></div>
-      <span class="enc-mano" id="enc-mano" aria-hidden="true">👆</span>
-      <button class="enc-lado izq" id="btn-huir"><span class="enc-ico" aria-hidden="true">🏃</span><span id="btn-huir-texto">Seguir buscando</span></button>
-      <button class="enc-lado der oculto" id="btn-auto"><span class="enc-ico" aria-hidden="true">🎯</span><span>Lanzar por mí</span></button>
-    </div>
-  </div>
-  <div id="bola-tiro" class="bola-tiro oculto" aria-hidden="true"></div>
-
-  <div id="cine" class="cine oculto" aria-hidden="true">
-    <div class="cine-oscuro"></div>
-    <div class="cine-aurora"></div>
-    <div class="franja arriba"></div><div class="franja abajo"></div>
-    <p class="cine-texto" id="cine-texto"></p>
-  </div>
-
-  <div id="mensaje-grande" class="banner oculto" aria-live="polite"><span></span></div>
-
-  <div id="quien" class="quien oculto" aria-hidden="true"><span>¿Quién es ese</span><b>Pokémon?</b></div>
-
-  <!-- ================= SALÓN DE LA FAMA ================= -->
-  <div id="fama" class="fama oculto" role="dialog" aria-label="Salón de la Fama">
-    <div class="fama-luces"></div>
-    <div class="fama-rayos"></div>
-    <p class="fama-titulo">Salón de la Fama</p>
-    <p class="fama-sub" id="fama-sub"></p>
-    <div id="fama-escenario"></div>
-    <p class="fama-cartel" id="fama-cartel"></p>
-    <div class="fama-final oculto" id="fama-final">
-      <p class="fama-nombre" id="fama-nombre"></p>
-      <p class="fama-rango" id="fama-rango"></p>
-    </div>
-    <div class="fama-pie">
-      <button class="btn btn-texto" id="fama-saltar">Saltar ⏭</button>
-      <button class="btn btn-oro btn-xl oculto" id="fama-listo">🏅 Ver mi medalla</button>
-    </div>
-  </div>
-
-  <!-- ================= FICHA DE POKÉDEX ================= -->
-  <div id="ficha" class="modal oculto" role="dialog" aria-modal="true">
-    <div class="dex" id="ficha-caja">
-      <div class="dex-tapa">
-        <span class="lente" id="ficha-lente"></span>
-        <span class="led r"></span><span class="led a"></span><span class="led v"></span>
-        <span class="dex-num" id="ficha-num"></span>
-      </div>
-      <div class="dex-pantalla" id="ficha-pantalla">
-        <div class="dex-rejilla"></div>
-        <div class="dex-rayos"></div>
-        <div class="dex-scan"></div>
-        <div class="ficha-img" id="ficha-img"></div>
-        <span class="sello oculto" id="ficha-nuevo">¡NUEVO!</span>
-      </div>
-      <div class="dex-info">
-        <h3 id="ficha-nombre"></h3>
-        <div class="tipos" id="ficha-tipos"></div>
-        <p class="desc" id="ficha-desc"></p>
-        <div class="stats" id="ficha-stats"></div>
-        <p class="ficha-aviso oculto" id="ficha-aviso"></p>
-        <button class="btn btn-oro oculto" id="ficha-accion"></button>
-        <button class="btn btn-claro" id="ficha-cerrar">Seguir buscando</button>
-      </div>
-    </div>
-  </div>
-
-  <button id="btn-sonido" class="btn-icono btn-sonido" aria-label="Sonido">🔊</button>
-
-  <script src="js/config.js"></script>
-  <script src="js/vendor/jsQR.js"></script>
-  <script src="js/app.js"></script>
+<script type="module" src="js/app.js"></script>
 </body>
 </html>
