@@ -50,7 +50,7 @@ async function copiar(texto) {
   const t = document.createElement('textarea');
   t.value = texto; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
   document.body.append(t); t.select();
-  try { document.execCommand('copy'); toast('Copiado'); } catch { toast('Mantén pulsado el enlace para copiarlo', true); }
+  try { document.execCommand('copy'); toast('Copiado'); } catch { toast('Mantén presionado el enlace para copiarlo', true); }
   t.remove();
 }
 function fechaBonita(iso) {
@@ -94,7 +94,7 @@ function errorGrave(e) {
   } else if (c === 'permission-denied') {
     msg = 'La base de datos rechaza la conexión. ¿Has publicado las reglas de <b>firestore.rules</b>? Mira el README, paso 4.';
   }
-  appEl.innerHTML = `<div class="tarjeta"><h2>Vaya…</h2><p>${msg}</p></div>`;
+  appEl.innerHTML = `<div class="tarjeta"><h2>¡Ups!</h2><p>${msg}</p></div>`;
 }
 
 async function arrancar() {
@@ -289,14 +289,14 @@ function pintarUnirse() {
   pintar('unirse', `
     <section class="tarjeta portada">
       ${icono('regalo', 'grande')}
-      <h2>¡Únete al amigo invisible!</h2>
-      <p>Escribe tu nombre para apuntarte. Después cuenta lo que te gusta para que acierten con tu regalo.</p>
+      <h2>¡Únete al intercambio!</h2>
+      <p>Escribe tu nombre para inscribirte. Después cuenta lo que te gusta para que acierten con tu regalo.</p>
       <form id="f-unirse" class="fila">
         <input id="u-nombre" type="text" maxlength="40" autocomplete="given-name" placeholder="Tu nombre" aria-label="Tu nombre" required>
         <button class="boton">Unirme</button>
       </form>
       <ol class="pasos">
-        <li><b class="num">1</b><span>Te apuntas con tu nombre.</span></li>
+        <li><b class="num">1</b><span>Te inscribes con tu nombre.</span></li>
         <li><b class="num">2</b><span>Escribes qué te gusta, tu talla y lo que no quieres.</span></li>
         <li><b class="num">3</b><span>El organizador hace el sorteo y descubres a quién le regalas.</span></li>
         <li><b class="num">4</b><span>¿No te convence? Te lo juegas en un duelo de carbón, papel de regalo o tijeras.</span></li>
@@ -388,7 +388,7 @@ function pintarAmigo() {
   const sinGustos = !Object.values(S.yo.gustos || {}).some(v => String(v).trim());
   if (S.pub?.fase !== 'sorteado') {
     el.innerHTML = `<h2>Hola, ${nombre}</h2>
-      <p>¡Ya estás apuntado! El sorteo todavía no se ha hecho. Cuando el organizador lo haga, aquí descubrirás a quién le regalas.</p>
+      <p>¡Ya estás inscrito! El sorteo todavía no se ha hecho. Cuando el organizador lo haga, aquí descubrirás a quién le regalas.</p>
       ${sinGustos ? '<p><b>Mientras tanto, escribe abajo lo que te gusta.</b></p>' : '<p class="nota">Tus gustos están guardados. Puedes cambiarlos cuando quieras.</p>'}`;
     return;
   }
@@ -399,7 +399,7 @@ function pintarAmigo() {
   const visto = ls.get(K.visto + S.pid + '.' + S.asig.regalaA);
   if (!visto) {
     el.innerHTML = `<h2>Hola, ${nombre}</h2>
-      <p>¡Ya se ha hecho el sorteo! Tu amigo invisible te espera dentro del regalo.</p>
+      <p>¡Ya se ha hecho el sorteo! Tu amigo secreto te espera dentro del regalo.</p>
       <div class="caja-zona">
         <button class="caja" data-acc="abrir-regalo" aria-label="Abrir el regalo y descubrir a quién le regalas">
           <span class="cuerpo"></span><span class="tapa"><span class="lazo"></span></span>
@@ -496,18 +496,18 @@ async function pintarEnlace() {
   if (!$('#c-enlace')) return;
   const url = cod ? BASE + '#c=' + cod : '';
   el.innerHTML = `<h2>Tu enlace personal</h2>
-    <p class="nota">Guárdalo: sirve para entrar como tú desde otro móvil o navegador. No se lo pases a nadie.</p>
+    <p class="nota">Guárdalo: sirve para entrar como tú desde otro celular o navegador. No se lo pases a nadie.</p>
     <div class="copiar"><input type="text" readonly value="${esc(url)}" aria-label="Tu enlace personal">
       <button class="boton peq verde" data-acc="copiar" data-txt="${esc(url)}">Copiar</button></div>
     <div class="fila" style="margin-top:12px">
-      <a class="boton peq claro" href="${esc(whatsapp('Mi enlace del amigo invisible (no lo compartas): ' + url))}" target="_blank" rel="noopener">Enviármelo por WhatsApp</a>
-      <button class="enlace" data-acc="salir">Salir en este móvil</button>
+      <a class="boton peq claro" href="${esc(whatsapp('Mi enlace del intercambio (no lo compartas): ' + url))}" target="_blank" rel="noopener">Enviármelo por WhatsApp</a>
+      <button class="enlace" data-acc="salir">Salir en este celular</button>
     </div>`;
 }
 
 async function salir() {
-  if (!confirm('¿Salir en este móvil? Para volver a entrar necesitarás tu enlace personal.')) return;
-  await olvidarme('Has salido. Vuelve cuando quieras con tu enlace.');
+  if (!confirm('¿Salir en este celular? Para volver a entrar necesitarás tu enlace personal.')) return;
+  await olvidarme('Saliste. Vuelve cuando quieras con tu enlace.');
 }
 
 // ---------------------------------------------------------------- tarjeta duelo
@@ -532,14 +532,14 @@ function pintarTarjetaDuelo() {
   if (dueloPendiente(S.duelo)) {
     accion = `<button class="boton oro ancho" data-acc="abrir-duelo">Volver a tu duelo contra ${esc(rivalNombre(S.duelo))}</button>`;
   } else if (restantes <= 0) {
-    accion = `<p><b>Ya has usado ${max === 1 ? 'tu cambio' : 'todos tus cambios'}.</b> Te toca regalar a ${esc(S.asig.nombre)}.</p>`;
+    accion = `<p><b>Ya usaste ${max === 1 ? 'tu cambio' : 'todos tus cambios'}.</b> Te toca regalarle a ${esc(S.asig.nombre)}.</p>`;
   } else {
     accion = `<button class="boton oro ancho" data-acc="buscar-duelo">Quiero cambiar: ¡Duelo!</button>
       <p class="nota" style="color:#bfd8cc;margin:10px 0 0;text-align:center">Te ${restantes === 1 ? 'queda 1 cambio' : `quedan ${restantes} cambios`}.</p>`;
   }
   const texto = d.modo === 'siempre'
-    ? 'Pulsa «Duelo» y te emparejamos con otra persona que también quiera cambiar. Jugáis al mejor de 3 y, al terminar, os intercambiáis las personas a las que regaláis.'
-    : 'Pulsa «Duelo» y te emparejamos con otra persona que también quiera cambiar. Jugáis al mejor de 3: quien gane ve a quién le regala el otro y decide si os intercambiáis.';
+    ? 'Presiona «Duelo» y te emparejamos con otra persona que también quiera cambiar. Juegan al mejor de 3 y, al terminar, se intercambian las personas a las que les regalan.'
+    : 'Presiona «Duelo» y te emparejamos con otra persona que también quiera cambiar. Juegan al mejor de 3: quien gane ve a quién le regala el otro y decide si se intercambian.';
   el.innerHTML = `<h2>¿No te convence a quién te tocó?</h2>
     <p>${texto}</p>
     <div class="trio">${icono('carbon')}${icono('papel')}${icono('tijeras')}</div>
@@ -669,7 +669,7 @@ async function resolver(id, D) {
   const r = D.ronda, clave = id + ':' + r;
   if (S.resolviendo[clave]) return;
   S.resolviendo[clave] = true;
-  // Los dos móviles pueden anotar la ronda; el segundo jugador espera un momento
+  // Los dos celulares pueden anotar la ronda; el segundo jugador espera un momento
   // para que normalmente lo haga solo uno.
   if (D.jugadores.indexOf(S.pid) === 1) {
     await esperar(900);
@@ -864,7 +864,7 @@ function vistaJuego() {
       arena = `<div class="arena">${icono(mia, res === 'gano' ? 'gana' : res === 'pierdo' ? 'pierde' : '')}<span class="medio">vs</span>${icono(suya, 'rival-svg ' + (res === 'pierdo' ? 'gana' : res === 'gano' ? 'pierde' : ''))}</div>`;
       grito = res === 'empate' ? '¡Empate!' : res === 'gano' ? '¡Ganas la ronda!' : 'Pierdes la ronda';
       nota = res === 'empate'
-        ? `Los dos elegisteis ${NOMBRE_OPCION[mia].toLowerCase()}. Se repite.`
+        ? `Los dos eligieron ${NOMBRE_OPCION[mia].toLowerCase()}. Se repite.`
         : (res === 'gano' ? porque(mia, suya) : porque(suya, mia)) + '.';
     }
   } else {
@@ -907,32 +907,32 @@ function vistaFinal() {
   const rival = esc(rivalNombre(D));
   const actual = esc(S.asig?.nombre || '');
   let motivo = '';
-  if (D.motivo === 'rendicion') motivo = gane ? `${rival} se ha rendido.` : 'Te has rendido.';
+  if (D.motivo === 'rendicion') motivo = gane ? `${rival} se rindió.` : 'Te rendiste.';
   if (D.motivo === 'ausencia') motivo = gane ? `${rival} no respondió a tiempo.` : 'Tardaste demasiado en elegir.';
   let titulo, cuerpo = '', botones = '<button class="boton claro" data-acc="cerrar">Volver a mi página</button>';
 
   if (D.modo === 'siempre') {
     if (!D.aplicado) {
-      titulo = gane ? '¡Has ganado!' : `Ha ganado ${rival}`;
+      titulo = gane ? '¡Ganaste!' : `Ganó ${rival}`;
       cuerpo = '<p class="esperando-rival"><span class="girando" aria-hidden="true"></span> Haciendo el intercambio…</p>';
       botones = '';
     } else {
       titulo = '¡Intercambio hecho!';
-      cuerpo = `<p>Ahora regalas a <b>${actual}</b>. ${gane ? 'Y encima ganaste el duelo.' : `El duelo lo ganó ${rival}.`}</p>`;
+      cuerpo = `<p>Ahora le regalas a <b>${actual}</b>. ${gane ? 'Y encima ganaste el duelo.' : `El duelo lo ganó ${rival}.`}</p>`;
     }
   } else if (gane) {
     if (D.decision == null && !D.aplicado) {
-      titulo = '¡Has ganado!';
+      titulo = '¡Ganaste!';
       if (S.propuesta) {
         const nuevo = esc(S.propuesta.nombre);
-        cuerpo = `<p>Tú decides: ¿os cambiáis las personas a las que regaláis?</p>
+        cuerpo = `<p>Tú decides: ¿se intercambian las personas a las que les regalan?</p>
           <div class="cambio-vs">
-            <div class="ahora"><small>Ahora regalas a</small><b>${actual}</b></div>
+            <div class="ahora"><small>Ahora le regalas a</small><b>${actual}</b></div>
             <span class="vs" aria-hidden="true">→</span>
-            <div class="nuevo"><small>Si cambiáis, regalarás a</small><b>${nuevo}</b></div>
+            <div class="nuevo"><small>Si se cambian, le regalarás a</small><b>${nuevo}</b></div>
           </div>`;
         botones = `<div class="decision">
-          <button class="boton oro" data-acc="cambiar" ${S.aplicando ? 'disabled' : ''}>Cambiar: regalaré a ${nuevo}</button>
+          <button class="boton oro" data-acc="cambiar" ${S.aplicando ? 'disabled' : ''}>Cambiar: le regalaré a ${nuevo}</button>
           <button class="boton claro" data-acc="quedarse" ${S.aplicando ? 'disabled' : ''}>Me quedo con ${actual}</button></div>`;
       } else {
         cuerpo = '<p class="esperando-rival"><span class="girando" aria-hidden="true"></span> Mirando a quién le regala…</p>';
@@ -940,24 +940,24 @@ function vistaFinal() {
       }
     } else if (D.decision === 'cambio') {
       titulo = '¡Cambio hecho!';
-      cuerpo = `<p>Ahora regalas a <b>${actual}</b>. Mira sus gustos en tu página.</p>`;
+      cuerpo = `<p>Ahora le regalas a <b>${actual}</b>. Mira sus gustos en tu página.</p>`;
     } else {
       titulo = 'Te quedas como estabas';
-      cuerpo = `<p>Sigues regalando a <b>${actual}</b>.</p>`;
+      cuerpo = `<p>Le le sigues regalando a <b>${actual}</b>.</p>`;
     }
   } else {
     if (D.decision == null && !D.aplicado) {
-      titulo = `Ha ganado ${rival}`;
-      cuerpo = `<p class="esperando-rival"><span class="girando" aria-hidden="true"></span> ${rival} está decidiendo si os cambiáis…</p>`;
+      titulo = `Ganó ${rival}`;
+      cuerpo = `<p class="esperando-rival"><span class="girando" aria-hidden="true"></span> ${rival} está decidiendo si se cambian…</p>`;
       botones = Date.now() - ms(D.act) > 185000
         ? `<button class="boton claro" data-acc="liberar">${rival} no decide: cerrar el duelo sin cambio</button>`
         : '';
     } else if (D.decision === 'cambio') {
-      titulo = `${rival} ha decidido cambiar`;
-      cuerpo = `<p>Ahora regalas a <b>${actual}</b>. Mira sus gustos en tu página.</p>`;
+      titulo = `${rival} decidió cambiar`;
+      cuerpo = `<p>Ahora le regalas a <b>${actual}</b>. Mira sus gustos en tu página.</p>`;
     } else {
       titulo = 'Todo sigue igual';
-      cuerpo = `<p>No hay cambio: sigues regalando a <b>${actual}</b>.</p>`;
+      cuerpo = `<p>No hay cambio: le sigues regalando a <b>${actual}</b>.</p>`;
     }
   }
   return `<div class="barra-sup"><span class="ronda">Fin del duelo</span>
@@ -1015,8 +1015,8 @@ function pintarAdmin() {
       <section class="tarjeta" id="a-sorteo"></section>
       <section class="tarjeta" id="a-ajustes">${formAjustesHTML()}</section>
       <section class="tarjeta" id="a-duelos"></section>
-      <section class="tarjeta"><h2>Este móvil</h2>
-        <p class="nota">Estás dentro como organizador. Si este móvil no es tuyo, sal al terminar.</p>
+      <section class="tarjeta"><h2>Este celular</h2>
+        <p class="nota">Estás dentro como organizador. Si este celular no es tuyo, sal al terminar.</p>
         <button class="boton claro" data-acc="admin-salir">Salir del modo organizador</button></section>`)) {
     S.ajustesSucio = false;
   }
@@ -1037,7 +1037,7 @@ function pintarCrear() {
         <div class="campo"><label for="c-fecha">Día de la entrega</label><input id="c-fecha" type="date" value="${new Date().getFullYear()}-12-18"></div>
         <div class="campo"><label for="c-presu">Presupuesto</label><input id="c-presu" type="text" maxlength="30" value="$300" placeholder="$300"></div>
       </div>
-      <div class="campo"><label for="c-esperados">¿Cuántas personas sois?</label>
+      <div class="campo"><label for="c-esperados">¿Cuántas personas son?</label>
         <input id="c-esperados" type="number" min="3" max="200" value="18" inputmode="numeric"></div>
       <div class="dos">
         <div class="campo"><label for="c-clave">Contraseña de administrador</label>
@@ -1097,7 +1097,7 @@ async function salirAdmin() {
   try { await deleteDoc(doc(db, 'admins', S.uid)); } catch { /* da igual */ }
   S.admin = false; S.parts = []; S.duelos = []; S.cadena = null; S.verCadena = false;
   appEl.dataset.vista = '';
-  toast('Has salido del modo organizador');
+  toast('Saliste del modo organizador');
   refrescar();
 }
 
@@ -1116,11 +1116,11 @@ function pintarResumen() {
     </div>
     <div class="barra" aria-hidden="true"><i style="width:${pct}%"></i></div>
     ${abierto ? `<h3>Enlace para invitar</h3>
-      <p class="nota">Compártelo en vuestro grupo. Cada uno se apunta con su nombre desde su móvil.</p>
+      <p class="nota">Compártelo en su grupo. Cada uno se inscribe con su nombre desde su celular.</p>
       <div class="copiar"><input type="text" readonly value="${esc(BASE)}" aria-label="Enlace para invitar">
         <button class="boton peq verde" data-acc="copiar" data-txt="${esc(BASE)}">Copiar</button></div>
       <p style="margin:10px 0 0"><a class="boton peq claro" target="_blank" rel="noopener"
-        href="${esc(whatsapp(`¡Apúntate al amigo invisible! Entra aquí, pon tu nombre y lo que te gusta: ${BASE}`))}">Compartir por WhatsApp</a></p>` : ''}
+        href="${esc(whatsapp(`¡Inscríbete al intercambio de Navidad! Entra aquí, pon tu nombre y lo que te gusta: ${BASE}`))}">Compartir por WhatsApp</a></p>` : ''}
     <h3>Lista</h3>
     ${n ? `<ul class="lista">${S.parts.map(personaHTML).join('')}</ul>` : '<p class="nota">Todavía no se ha unido nadie.</p>'}`;
   el.querySelectorAll('details').forEach(d => d.addEventListener('toggle', () => {
@@ -1152,7 +1152,7 @@ function pintarSorteo() {
   const n = S.parts.length;
   if (S.pub.fase === 'inscripcion') {
     el.innerHTML = `<h2>Sorteo</h2>
-      <p>Cuando estéis todos, haz el sorteo. Cada uno verá a quién le regala en su página y ya no se podrá unir nadie más.</p>
+      <p>Cuando estén todos, haz el sorteo. Cada uno verá a quién le regala en su página y ya no se podrá unir nadie más.</p>
       <button class="boton" data-acc="sorteo" ${n < 3 ? 'disabled' : ''}>Hacer el sorteo con ${n} ${n === 1 ? 'persona' : 'personas'}</button>
       ${n < 3 ? '<p class="nota" style="margin:10px 0 0">Hacen falta al menos 3 personas.</p>' : ''}`;
     return;
@@ -1242,13 +1242,13 @@ function formAjustesHTML() {
         <div class="campo"><label for="j-fecha">Día de la entrega</label><input id="j-fecha" type="date"></div>
         <div class="campo"><label for="j-presu">Presupuesto</label><input id="j-presu" type="text" maxlength="30"></div>
       </div>
-      <div class="campo"><label for="j-esperados">¿Cuántas personas sois?</label><input id="j-esperados" type="number" min="3" max="200" inputmode="numeric"></div>
+      <div class="campo"><label for="j-esperados">¿Cuántas personas son?</label><input id="j-esperados" type="number" min="3" max="200" inputmode="numeric"></div>
       <h3>Duelos</h3>
       <label class="casilla"><input id="j-activos" type="checkbox"> Permitir duelos para cambiar de persona</label>
       <div class="campo"><label for="j-modo">¿Qué pasa al terminar el duelo?</label>
         <select id="j-modo">
-          <option value="ganador">Quien gana decide si os cambiáis</option>
-          <option value="siempre">Siempre os cambiáis (el duelo es por diversión)</option>
+          <option value="ganador">Quien gana decide si se cambian</option>
+          <option value="siempre">Siempre se cambian (el duelo es por diversión)</option>
         </select></div>
       <div class="campo"><label for="j-max">Cambios máximos por persona</label><input id="j-max" type="number" min="0" max="5" inputmode="numeric"></div>
       <div class="fila"><button class="boton">Guardar ajustes</button><span class="guardado" id="j-estado" role="status"></span></div>
