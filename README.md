@@ -4,12 +4,19 @@ Página interactiva para la puerta navideña con tema Pokémon: **"Misión: Salv
 
 ## La experiencia de los jueces
 
+0. **La entrada**: aparece una Pokébola con gorro de Santa. Al tocarla se menea, se carga de energía,
+   se abre con un rayo de luz y los Pokémon "escapan" por la pantalla. Ahí empieza todo.
+   (Solo sale la primera vez; tiene botón de *Saltar*. Si llegan escaneando una esfera, sale una versión corta.)
 1. **La historia**: los Pokémon navideños se escondieron en la puerta y sin ellos no hay Navidad.
 2. **Poké-Cámara**: escanean el QR grande, activan la cámara y apuntan a las **esferas navideñas**
    de la puerta. Sobre cada esfera aparece primero una **silueta: "¿Quién es ese Pokémon?"**
    y luego se revela a color, flotando, con sonido y vibración.
-3. **¡Atrápalo!**: lanzan una Pokébola (vuela, se menea 3 veces, confeti) y
-   **la Pokédex lee en voz alta** la ficha del Pokémon, como en la serie.
+3. **¡Atrápalo!**: **lanzan la Pokébola con el dedo**: la deslizan hacia arriba, apuntando al Pokémon.
+   Si el tiro es flojo o chueco, falla y el Pokémon se burla o lo esquiva. Un aro de color se va
+   cerrando sobre el Pokémon: si le atinan cuando el aro está chiquito sale **"¡Excelente!"** y es
+   **captura crítica** (se menea una sola vez). Si les cuesta (2 fallos o 10 segundos sin lanzar),
+   aparece el botón *Lanzar por mí*.
+   Al atraparlo, **la Pokédex lee en voz alta** la ficha del Pokémon, como en la serie.
 4. **⭐ El legendario**: al atrapar a los 6, la puerta "tiembla". Vuelven al **QR grande** y aparece
    **Articuno gigante** en medio de una ventisca. Lo atrapan con una **Master Ball**: *"¡Salvaste la Navidad!"*
 5. **🏆 Salón de la Fama**: al escribir su nombre, cada Pokémon sale bajo un reflector y se
@@ -19,7 +26,10 @@ Página interactiva para la puerta navideña con tema Pokémon: **"Misión: Salv
    marco de bastón de caramelo, luces, su nombre y el nombre del salón, lista para guardar o compartir.
 
 En la portada, los Pokémon giran alrededor de la Pokébola: los que faltan se ven como silueta.
-La Pokédex muestra cartas holográficas que se inclinan al tocarlas.
+La Pokédex muestra cartas coleccionables con marco dorado y brillo holográfico que se inclinan al tocarlas.
+
+Detalles extra: sonido con mezcla y eco (como de consola), ícono propio para guardar la página
+en la pantalla de inicio del celular y una imagen de vista previa al compartir el enlace por WhatsApp.
 
 Si alguien no quiere dar permiso a la cámara, también puede escanear las esferas con la cámara
 normal del celular: se abre la página y el Pokémon aparece igual.
@@ -29,7 +39,8 @@ normal del celular: se abre la página y el Pokémon aparece igual.
 | Archivo | Para qué sirve |
 |---|---|
 | `js/config.js` | ✏️ **El único que tienen que editar**: nombre del salón, Pokémon, textos y pistas |
-| `img/` | Las imágenes de cada Pokémon (fondo transparente, formato `.webp`) |
+| `img/` | Las imágenes de cada Pokémon (fondo transparente, `.webp`), los íconos y la vista previa `og.jpg` |
+| `manifest.webmanifest` | Nombre e ícono cuando guardan la página en la pantalla de inicio |
 | `imprimir.html` | Genera el QR grande y las esferas navideñas con QR para imprimir |
 | `index.html`, `css/`, `js/app.js` | La página (no hace falta tocarlos) |
 
@@ -47,6 +58,8 @@ Abre `js/config.js` y cambia:
 Cada Pokémon tiene su imagen en `img/` (por ejemplo `img/pikachu.webp`) y en `config.js`
 aparece como `imagen: "img/pikachu.webp"`. Para cambiar una, reemplacen el archivo por otro con
 **fondo transparente** (`.png` o `.webp`) y actualicen esa línea. Si `imagen` queda vacía, se usa el emoji.
+Las imágenes actuales están preparadas para verse parejas: lienzo cuadrado de 768 px, el Pokémon
+centrado y con los pies casi en el borde de abajo. Si cambian una, traten de que siga esa forma.
 
 > La página es pública: es un proyecto escolar sin fines de lucro y el pie de página aclara
 > que Pokémon pertenece a Nintendo, Creatures y Game Freak. Si usan dibujos de otros artistas,
@@ -73,6 +86,10 @@ Abre `https://<tu-página>/imprimir.html`, confirma la dirección, elige el tama
 
 ### 5. Probar antes del concurso
 Prueben con **varios celulares** (Android y iPhone), en la puerta y con la luz del pasillo.
+Suban el volumen: los sonidos y la voz de la Pokédex son parte del show.
+
+> Si cambian la dirección de la página (por ejemplo a Netlify), actualicen también las líneas
+> `og:url`, `og:image` y `twitter:image` de `index.html` para que la vista previa salga bien.
 
 ## Consejos para que los QR se lean bien
 - No los forren con plástico brillante ni enmicados: el reflejo impide leerlos.

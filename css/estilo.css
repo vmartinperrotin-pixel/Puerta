@@ -1898,3 +1898,80 @@ body.con-fama .chispa, body.con-fama .destello-pantalla { z-index: 62; }
 .tarjeta .num, .tarjeta .nombre, .tarjeta .tipos, .tarjeta .pista { position: relative; z-index: 3; }
 .tarjeta .num { position: absolute; }
 .tarjeta .nombre { text-shadow: 0 2px 6px rgba(0, 0, 0, .55); }
+
+/* ---------- Cartas coleccionables: marco dorado y ventana de arte ---------- */
+body[data-pantalla="pokedex"] #fx { z-index: 0; }   /* en la Pokédex la nieve cae detrás de las cartas */
+.tarjeta:not(.bloqueada) {
+  padding: 8px 8px 12px;
+  border: 3px solid transparent;
+  background:
+    linear-gradient(165deg, var(--color-osc, #2a2f55) -10%, #161c44 62%, #0f1433) padding-box,
+    linear-gradient(135deg, #fff4b8, #d9a21b 20%, #fff7cf 38%, #b07d0e 58%, #ffe07a 78%, #c08b16) border-box;
+  box-shadow: 0 14px 28px rgba(0, 0, 0, .38), 0 0 0 1px rgba(0, 0, 0, .35), 0 0 22px var(--color-a, transparent);
+}
+.tarjeta:not(.bloqueada) .num {
+  top: 8px; left: 12px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: .66rem;
+  opacity: 1;
+  color: #ffe9a8;
+  background: rgba(0, 0, 0, .35);
+}
+.tarjeta:not(.bloqueada) .mini.con-imagen {
+  width: 100%;
+  height: 112px;
+  margin: 26px 0 9px;
+  border-radius: 12px;
+  overflow: visible;
+  background:
+    radial-gradient(ellipse 60% 42% at 50% 92%, rgba(0, 0, 0, .35), transparent 70%),
+    radial-gradient(circle at 50% 46%, rgba(255, 255, 255, .3), transparent 46%),
+    repeating-conic-gradient(from 0deg at 50% 46%, rgba(255, 255, 255, .1) 0 6deg, transparent 6deg 18deg),
+    linear-gradient(180deg, var(--color, #888), var(--color-osc, #333));
+  box-shadow: inset 0 0 0 2px rgba(255, 236, 170, .75), inset 0 -14px 22px rgba(0, 0, 0, .3), 0 3px 8px rgba(0, 0, 0, .35);
+}
+.tarjeta:not(.bloqueada) .mini.con-imagen img {
+  position: absolute;
+  left: 4%; right: 4%;
+  bottom: 3px;
+  width: 92%;
+  height: 122%;
+  object-fit: contain;
+  object-position: 50% 100%;
+  filter: drop-shadow(0 6px 6px rgba(0, 0, 0, .45));
+}
+.tarjeta:not(.bloqueada) .nombre { font-size: 1.08rem; letter-spacing: .2px; }
+.tarjeta:not(.bloqueada) .tipos { margin-top: 5px; }
+/* El legendario: marco arcoíris y ventana más grande */
+.tarjeta.leg:not(.bloqueada) {
+  background:
+    linear-gradient(165deg, #2b2470 -10%, #15214a 60%, #0f1433) padding-box,
+    conic-gradient(from 0deg, #ffe07a, #7fd8ff, #c79bff, #ff9bd2, #ffe07a, #7fd8ff, #ffe07a) border-box;
+  box-shadow: 0 16px 34px rgba(0, 0, 0, .4), 0 0 30px rgba(127, 216, 255, .45), 0 0 50px rgba(255, 203, 69, .3);
+}
+.tarjeta.leg:not(.bloqueada) .mini.con-imagen {
+  width: 100%;
+  height: 160px;
+  background:
+    radial-gradient(ellipse 50% 36% at 50% 94%, rgba(0, 0, 0, .3), transparent 70%),
+    radial-gradient(circle at 50% 46%, rgba(255, 255, 255, .34), transparent 44%),
+    repeating-conic-gradient(from 0deg at 50% 46%, rgba(255, 255, 255, .12) 0 5deg, transparent 5deg 15deg),
+    linear-gradient(180deg, #6fc3ff, #3b4fb8 70%, #2a2470);
+  box-shadow: inset 0 0 0 2px rgba(255, 236, 170, .85), inset 0 -16px 26px rgba(0, 0, 0, .3), 0 3px 10px rgba(0, 0, 0, .35);
+}
+.tarjeta.leg:not(.bloqueada) .mini.con-imagen img { left: 18%; right: 18%; width: 64%; height: 104%; object-position: 50% 50%; bottom: 3%; }
+/* Contenido de la carta siempre desde arriba (los botones centran en vertical por defecto) */
+.tarjeta { display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; }
+/* Holograma más fino en las cartas atrapadas: brilla sin deslavar la imagen; al inclinarla brilla más */
+.tarjeta:not(.bloqueada)::before {
+  background-image:
+    radial-gradient(circle at var(--mx, 50%) var(--my, 30%), rgba(255, 255, 255, var(--brillo, .1)), transparent 45%),
+    repeating-linear-gradient(115deg, rgba(255, 60, 140, .09) 0 5%, rgba(255, 220, 60, .09) 5% 10%, rgba(60, 255, 180, .09) 10% 15%, rgba(60, 170, 255, .09) 15% 20%, rgba(180, 80, 255, .09) 20% 25%);
+}
+.tarjeta.inclinando { --brillo: .32; }
+.tarjeta:not(.bloqueada)::after { background: linear-gradient(115deg, transparent 44%, rgba(255, 255, 255, .22) 50%, transparent 56%); }
+.tarjeta.bloqueada:not(.leg) { background: rgba(12, 18, 50, .62); }
+/* Celulares angostos: el sobretítulo en un solo renglón */
+@media (max-width: 370px) { .sobretitulo { letter-spacing: 2px; } }
+@media (max-width: 340px) { .sobretitulo { letter-spacing: 1.5px; font-size: .7rem; } }

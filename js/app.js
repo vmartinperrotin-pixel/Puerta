@@ -92,14 +92,43 @@
   /* ---------------- Sonidos (sintetizados, sin archivos) ---------------- */
   const Sonido = {
     ctx: null,
+    bus: null,
     iniciar() {
       if (!this.ctx) {
         const AC = window.AudioContext || window.webkitAudioContext;
-        if (AC) this.ctx = new AC();
+        if (AC) { this.ctx = new AC(); try { this.mezcla(); } catch (e) { this.bus = null; } }
       }
       if (this.ctx && this.ctx.state === "suspended") this.ctx.resume();
       Voz.desbloquear();
     },
+    // Mesa de mezcla: filtro suave + un poco de eco de sala + compresor (suena parejo y sin estridencias)
+    mezcla() {
+      const c = this.ctx;
+      const filtro = c.createBiquadFilter();
+      filtro.type = "lowpass"; filtro.frequency.value = 6000; filtro.Q.value = 0.5;
+      const comp = c.createDynamicsCompressor();
+      comp.threshold.value = -16; comp.knee.value = 10; comp.ratio.value = 4;
+      comp.attack.value = 0.003; comp.release.value = 0.2;
+      const sala = c.createConvolver();
+      const n = Math.floor(c.sampleRate * 1.4), ir = c.createBuffer(2, n, c.sampleRate);
+      for (let ch = 0; ch < 2; ch++) {
+        const d = ir.getChannelData(ch);
+        for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3);
+      }
+      sala.buffer = ir;
+      const eco = c.createGain(); eco.gain.value = 0.18;
+      const maestro = c.createGain(); maestro.gain.value = 1.6;
+      // Limitador final: más volumen para un pasillo con ruido, pero sin que truene la bocina
+      const limite = c.createDynamicsCompressor();
+      limite.threshold.value = -3; limite.knee.value = 0; limite.ratio.value = 20;
+      limite.attack.value = 0.001; limite.release.value = 0.12;
+      this.bus = c.createGain();
+      this.bus.connect(filtro);
+      filtro.connect(comp);
+      filtro.connect(sala); sala.connect(eco); eco.connect(comp);
+      comp.connect(maestro); maestro.connect(limite); limite.connect(c.destination);
+    },
+    salida() { return this.bus || this.ctx.destination; },
     nota(f, t, dur, tipo = "square", vol = 0.06) {
       if (!estado.sonido || !this.ctx) return;
       const c = this.ctx, o = c.createOscillator(), g = c.createGain();
@@ -109,7 +138,7 @@
       g.gain.setValueAtTime(0.0001, t0);
       g.gain.exponentialRampToValueAtTime(vol, t0 + 0.01);
       g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-      o.connect(g).connect(c.destination);
+      o.connect(g).connect(this.salida());
       o.start(t0);
       o.stop(t0 + dur + 0.05);
     },
@@ -122,22 +151,46 @@
       o.frequency.exponentialRampToValueAtTime(f2, t0 + dur);
       g.gain.setValueAtTime(vol, t0);
       g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-      o.connect(g).connect(c.destination);
+      o.connect(g).connect(this.salida());
       o.start(t0);
       o.stop(t0 + dur + 0.05);
     },
+    // Ruido filtrado: soplidos, golpes y explosiones de luz
+    ruido(dur, t = 0, vol = 0.05, f1 = 800, f2 = 3000, q = 1) {
+      if (!estado.sonido || !this.ctx) return;
+      const c = this.ctx, t0 = c.currentTime + t;
+      if (!this.blanco) {
+        this.blanco = c.createBuffer(1, c.sampleRate, c.sampleRate);
+        const d = this.blanco.getChannelData(0);
+        for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      }
+      const fuente = c.createBufferSource();
+      fuente.buffer = this.blanco; fuente.loop = true;
+      const bp = c.createBiquadFilter();
+      bp.type = "bandpass"; bp.Q.value = q;
+      bp.frequency.setValueAtTime(f1, t0);
+      bp.frequency.exponentialRampToValueAtTime(f2, t0 + dur);
+      const g = c.createGain();
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(vol, t0 + Math.min(0.06, dur * 0.3));
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      fuente.connect(bp).connect(g).connect(this.salida());
+      fuente.start(t0);
+      fuente.stop(t0 + dur + 0.05);
+    },
     aparece() {
       this.barrido(200, 1600, 0.5, "sine", 0.05);
+      this.ruido(0.5, 0, 0.03, 2000, 7000, 1.5);
       [523, 659, 784, 1047, 1319].forEach((f, i) => this.nota(f, 0.25 + i * 0.07, 0.18));
     },
-    lanzar() { this.barrido(300, 1400, 0.45, "triangle", 0.08); },
+    lanzar() { this.barrido(300, 1400, 0.45, "triangle", 0.06); this.ruido(0.45, 0, 0.12, 500, 2600, 0.9); },
     agarrar() { this.nota(587, 0, 0.05, "triangle", 0.05); this.nota(880, 0.04, 0.07, "triangle", 0.045); },
-    fallo() { this.barrido(620, 150, 0.4, "triangle", 0.06); },
+    fallo() { this.barrido(620, 150, 0.4, "triangle", 0.06); this.ruido(0.3, 0, 0.05, 2200, 600, 1); },
     esquivar() { this.barrido(330, 990, 0.12, "sine", 0.06); this.barrido(990, 440, 0.16, "sine", 0.05, 0.12); },
     aparecerBola() { this.barrido(500, 1500, 0.14, "sine", 0.045); },
     calif(n) { [784, 988, 1175, 1568].slice(0, n + 1).forEach((f, i) => this.nota(f, i * 0.075, 0.2, "triangle", 0.065)); },
-    impacto() { this.nota(140, 0, 0.08, "square", 0.07); this.nota(1800, 0, 0.04, "square", 0.04); },
-    absorber() { this.barrido(1400, 180, 0.7, "sawtooth", 0.04); this.barrido(700, 90, 0.7, "square", 0.03); },
+    impacto() { this.nota(140, 0, 0.08, "square", 0.07); this.nota(1800, 0, 0.04, "square", 0.04); this.ruido(0.16, 0, 0.12, 1800, 300, 0.8); },
+    absorber() { this.barrido(1400, 180, 0.7, "sawtooth", 0.04); this.barrido(700, 90, 0.7, "square", 0.03); this.ruido(0.7, 0, 0.06, 4000, 400, 1.2); },
     rebote() { this.nota(220, 0, 0.06, "square", 0.05); this.nota(260, 0.22, 0.05, "square", 0.035); },
     meneo() { this.nota(196, 0, 0.12, "square", 0.05); this.nota(147, 0.08, 0.1, "square", 0.04); },
     atrapado() {
@@ -174,13 +227,14 @@
     obturador() { this.barrido(2400, 300, 0.12, "square", 0.05); },
     // Intro
     click() { this.nota(1500, 0, 0.03, "square", 0.05); this.nota(750, 0.03, 0.05, "square", 0.04); },
-    carga() { this.barrido(160, 1300, 0.62, "triangle", 0.06); this.barrido(80, 650, 0.62, "sawtooth", 0.025); },
+    carga() { this.barrido(160, 1300, 0.62, "triangle", 0.06); this.barrido(80, 650, 0.62, "sawtooth", 0.025); this.ruido(0.62, 0, 0.05, 300, 4000, 2); },
     abrir() {
       this.barrido(1900, 240, 0.55, "sawtooth", 0.035);
       this.barrido(130, 40, 0.6, "sine", 0.2);
+      this.ruido(0.9, 0, 0.16, 5000, 350, 0.6);
       [1047, 1319, 1568, 2093, 2637].forEach((f, i) => this.nota(f, 0.08 + i * 0.055, 0.32, "triangle", 0.05));
     },
-    escapa(i) { this.barrido(480 + i * 90, 1600 + i * 120, 0.24, "sine", 0.035); },
+    escapa(i) { this.barrido(480 + i * 90, 1600 + i * 120, 0.24, "sine", 0.03); this.ruido(0.32, 0, 0.05, 900, 3800, 1.4); },
     // "Jingle Bells" (dominio público, 1857)
     villancico() {
       const E = 659, F = 698, G = 784, C = 523, D = 587;
@@ -746,7 +800,8 @@
     if (arVisible) {
       const m = 12, t = arPos.tam;
       const x = limitar(arPos.x, m + t / 2, innerWidth - m - t / 2);
-      const y = limitar(arPos.y, t * 0.9, innerHeight - t * 0.75);
+      // Durante el lanzamiento el nombre de arriba está oculto: manda el límite del encuentro
+      const y = limEnc ? arPos.y : limitar(arPos.y, t * 0.9, innerHeight - t * 0.75);
       ar.style.width = ar.style.height = t + "px";
       ar.style.setProperty("--tam", t + "px");
       ar.style.transform = `translate(${x - t / 2}px, ${y - t / 2}px)`;
