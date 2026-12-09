@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intercambio de Navidad</title>
+<meta name="description" content="Amigo invisible para tu grupo: únete con tu nombre, cuenta lo que te gusta, descubre a quién le regalas y, si quieres cambiar, juégatelo en un duelo de carbón, papel de regalo o tijeras.">
+<meta name="theme-color" content="#0f3d2e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='8' y='26' width='48' height='32' rx='4' fill='%23c8283c'/%3E%3Crect x='4' y='18' width='56' height='12' rx='3' fill='%23e03a4e'/%3E%3Crect x='28' y='18' width='8' height='40' fill='%23f2c14e'/%3E%3Cpath d='M32 18c-6-12-20-10-14 0M32 18c6-12 20-10 14 0' stroke='%23f2c14e' stroke-width='4' fill='none'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+<div class="nieve" aria-hidden="true"></div>
+
+<svg class="guirnalda" viewBox="0 0 1200 70" preserveAspectRatio="none" aria-hidden="true">
+  <path d="M0 8 Q 100 52 200 14 T 400 14 T 600 14 T 800 14 T 1000 14 T 1200 8" fill="none" stroke="#0a2a20" stroke-width="3"/>
+  <g>
+    <circle cx="60" cy="34" r="9" fill="#c8283c"/><circle cx="150" cy="38" r="8" fill="#f2c14e"/>
+    <circle cx="260" cy="34" r="9" fill="#fff"/><circle cx="350" cy="38" r="8" fill="#c8283c"/>
+    <circle cx="460" cy="34" r="9" fill="#f2c14e"/><circle cx="550" cy="38" r="8" fill="#fff"/>
+    <circle cx="660" cy="34" r="9" fill="#c8283c"/><circle cx="750" cy="38" r="8" fill="#f2c14e"/>
+    <circle cx="860" cy="34" r="9" fill="#fff"/><circle cx="950" cy="38" r="8" fill="#c8283c"/>
+    <circle cx="1060" cy="34" r="9" fill="#f2c14e"/><circle cx="1150" cy="30" r="8" fill="#fff"/>
+  </g>
+</svg>
+
+<header class="cab" id="cab">
+  <h1 id="titulo">Intercambio de Navidad</h1>
+  <p class="chips" id="chips"></p>
+</header>
+
+<main id="app" class="app" aria-live="polite">
+  <div class="tarjeta cargando"><span class="girando" aria-hidden="true"></span> Cargando…</div>
+</main>
+
+<section id="duelo" class="capa" hidden role="dialog" aria-modal="true" aria-label="Duelo"></section>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<footer class="pie" id="pie"></footer>
+
+<!-- Dibujos reutilizables -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <pattern id="rayas" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
+      <rect width="9" height="9" fill="#c8283c"/><rect width="4" height="9" fill="#fff"/>
+    </pattern>
+    <symbol id="i-carbon" viewBox="0 0 64 64">
+      <ellipse cx="32" cy="56" rx="22" ry="4" fill="#000" opacity=".18"/>
+      <polygon points="8,40 16,20 33,11 51,17 58,35 49,51 25,54" fill="#24242a"/>
+      <polygon points="16,20 33,11 35,29 20,33" fill="#4b4b55"/>
+      <polygon points="33,11 51,17 45,31 35,29" fill="#393941"/>
+      <polygon points="20,33 35,29 45,31 41,46 25,47" fill="#2f2f36"/>
+      <polygon points="45,31 51,17 58,35 49,51 41,46" fill="#1b1b20"/>
+      <path d="M19 23 L31 15" stroke="#9a9aa6" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="44" cy="44" r="3" fill="#ff8a3d"/><circle cx="44" cy="44" r="6" fill="#ff8a3d" opacity=".25"/>
+    </symbol>
+    <symbol id="i-papel" viewBox="0 0 64 64">
+      <ellipse cx="32" cy="57" rx="22" ry="4" fill="#000" opacity=".18"/>
+      <path d="M10 14 H44 V52 H14 Q10 52 10 48 Z" fill="url(#rayas)"/>
+      <path d="M10 14 H44 V52 H14 Q10 52 10 48 Z" fill="none" stroke="#8e1a2a" stroke-width="2"/>
+      <rect x="42" y="8" width="13" height="48" rx="6.5" fill="#a91f33"/>
+      <rect x="45" y="8" width="3" height="48" fill="#fff" opacity=".35"/>
+      <ellipse cx="48.5" cy="9" rx="6.5" ry="3" fill="#f2c14e"/>
+      <ellipse cx="48.5" cy="9" rx="2.5" ry="1.2" fill="#8a6a14"/>
+    </symbol>
+    <symbol id="i-tijeras" viewBox="0 0 64 64">
+      <ellipse cx="32" cy="58" rx="20" ry="3.5" fill="#000" opacity=".18"/>
+      <path d="M32 34 L13 6" stroke="#e8edf1" stroke-width="7" stroke-linecap="round"/>
+      <path d="M32 34 L51 6" stroke="#b9c3cc" stroke-width="7" stroke-linecap="round"/>
+      <path d="M32 34 L22 43 M32 34 L42 43" stroke="#c8283c" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="19" cy="49" r="8" fill="none" stroke="#c8283c" stroke-width="5"/>
+      <circle cx="45" cy="49" r="8" fill="none" stroke="#c8283c" stroke-width="5"/>
+      <circle cx="32" cy="34" r="3.5" fill="#f2c14e"/>
+    </symbol>
+    <symbol id="i-regalo" viewBox="0 0 64 64">
+      <rect x="8" y="26" width="48" height="32" rx="4" fill="#c8283c"/>
+      <rect x="4" y="18" width="56" height="12" rx="3" fill="#e03a4e"/>
+      <rect x="28" y="18" width="8" height="40" fill="#f2c14e"/>
+      <path d="M32 18c-6-12-20-10-14 0M32 18c6-12 20-10 14 0" stroke="#f2c14e" stroke-width="4" fill="none" stroke-linecap="round"/>
+    </symbol>
+  </defs>
+</svg>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
