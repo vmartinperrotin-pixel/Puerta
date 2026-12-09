@@ -131,6 +131,11 @@
       [523, 659, 784, 1047, 1319].forEach((f, i) => this.nota(f, 0.25 + i * 0.07, 0.18));
     },
     lanzar() { this.barrido(300, 1400, 0.45, "triangle", 0.08); },
+    agarrar() { this.nota(587, 0, 0.05, "triangle", 0.05); this.nota(880, 0.04, 0.07, "triangle", 0.045); },
+    fallo() { this.barrido(620, 150, 0.4, "triangle", 0.06); },
+    esquivar() { this.barrido(330, 990, 0.12, "sine", 0.06); this.barrido(990, 440, 0.16, "sine", 0.05, 0.12); },
+    aparecerBola() { this.barrido(500, 1500, 0.14, "sine", 0.045); },
+    calif(n) { [784, 988, 1175, 1568].slice(0, n + 1).forEach((f, i) => this.nota(f, i * 0.075, 0.2, "triangle", 0.065)); },
     impacto() { this.nota(140, 0, 0.08, "square", 0.07); this.nota(1800, 0, 0.04, "square", 0.04); },
     absorber() { this.barrido(1400, 180, 0.7, "sawtooth", 0.04); this.barrido(700, 90, 0.7, "square", 0.03); },
     rebote() { this.nota(220, 0, 0.06, "square", 0.05); this.nota(260, 0.22, 0.05, "square", 0.035); },
@@ -167,6 +172,15 @@
       [523, 659, 784].forEach((f) => this.nota(f, 1.05, 1.1, "triangle", 0.035));
     },
     obturador() { this.barrido(2400, 300, 0.12, "square", 0.05); },
+    // Intro
+    click() { this.nota(1500, 0, 0.03, "square", 0.05); this.nota(750, 0.03, 0.05, "square", 0.04); },
+    carga() { this.barrido(160, 1300, 0.62, "triangle", 0.06); this.barrido(80, 650, 0.62, "sawtooth", 0.025); },
+    abrir() {
+      this.barrido(1900, 240, 0.55, "sawtooth", 0.035);
+      this.barrido(130, 40, 0.6, "sine", 0.2);
+      [1047, 1319, 1568, 2093, 2637].forEach((f, i) => this.nota(f, 0.08 + i * 0.055, 0.32, "triangle", 0.05));
+    },
+    escapa(i) { this.barrido(480 + i * 90, 1600 + i * 120, 0.24, "sine", 0.035); },
     // "Jingle Bells" (dominio público, 1857)
     villancico() {
       const E = 659, F = 698, G = 784, C = 523, D = 587;
@@ -297,13 +311,13 @@
     }
   }
 
-  function estela(x, y) {
+  function estela(x, y, s = 1) {
     const e = document.createElement("div");
     e.className = "estela";
     document.body.appendChild(e);
     e.animate([
-      { transform: `translate(${x}px, ${y}px) scale(1)`, opacity: 0.9 },
-      { transform: `translate(${x}px, ${y}px) scale(.15)`, opacity: 0 },
+      { transform: `translate(${x}px, ${y}px) scale(${(1.3 * s).toFixed(2)})`, opacity: 0.9 },
+      { transform: `translate(${x}px, ${y}px) scale(${(0.2 * s).toFixed(2)})`, opacity: 0 },
     ], { duration: 380, fill: "both" }).finished.then(() => e.remove());
   }
 
@@ -710,10 +724,20 @@
   const arMeta = { x: innerWidth / 2, y: innerHeight / 2, tam: 160 };
   let mostrando = null, arVisible = false;
 
+  // Mientras se lanza, el Pokémon se queda entre el cartel de arriba y la Pokébola de abajo
+  let limEnc = null;
+  const arCrudo = { x: arMeta.x, y: arMeta.y, tam: arMeta.tam };
   function moverAR(x, y, tam) {
+    arCrudo.x = x; arCrudo.y = y; arCrudo.tam = tam;
+    if (limEnc) {
+      tam = Math.min(tam, (limEnc.abajo - limEnc.arriba) * 0.98);
+      const yMin = limEnc.arriba + tam * 0.5;
+      y = limitar(y, yMin, Math.max(yMin, limEnc.abajo - tam * 0.5));
+    }
     arMeta.x = x; arMeta.y = y; arMeta.tam = tam;
     if (!arVisible) Object.assign(arPos, arMeta);
   }
+  const reajustarAR = () => moverAR(arCrudo.x, arCrudo.y, arCrudo.tam);
   (function suavizar() {
     // Movimiento suave entre una detección y otra
     arPos.x += (arMeta.x - arPos.x) * 0.3;
@@ -781,15 +805,16 @@
     const et = $("#enc-tipos");
     et.innerHTML = "";
     et.appendChild(chipsTipo(p.tipo));
-    $("#btn-lanzar-texto").textContent = p.legendario ? "¡Lanzar Master Ball!" : "¡Lanzar Pokébola!";
-    $("#btn-lanzar .pb").classList.toggle("master", !!p.legendario);
-    const hoja = $("#encuentro");
-    hoja.classList.toggle("leg", !!p.legendario);
-    hoja.classList.remove("oculto");
-    hoja.style.animation = "none"; void hoja.offsetWidth; hoja.style.animation = "";
+    const enc = $("#encuentro");
+    pintarColor(enc, p);
+    enc.classList.toggle("leg", !!p.legendario);
+    enc.classList.remove("oculto", "lanzado");
+    const cartel = $("#enc-cartel");
+    cartel.style.animation = "none"; void cartel.offsetWidth; cartel.style.animation = "";
     document.body.classList.add("con-encuentro");
-    $("#btn-huir").textContent = desdeEnlace ? "Ahora no" : "Seguir buscando";
+    $("#btn-huir-texto").textContent = desdeEnlace ? "Ahora no" : "Seguir buscando";
     if (!p.legendario && conSonido) Sonido.aparece();
+    Tiro.preparar(p);
   }
 
   // "¿Quién es ese Pokémon?": aparece como silueta y luego se revela a color
@@ -871,6 +896,7 @@
   function cerrarEncuentro() {
     cerrarCine();
     turnoRevelar++;
+    Tiro.quitar();
     $("#quien").classList.add("oculto");
     ar.classList.remove("revelando");
     $("#encuentro").classList.add("oculto");
@@ -883,50 +909,397 @@
     hudInicial();
   }
 
-  /* ---------------- ¡Lanzar la Pokébola! ---------------- */
-  async function lanzar() {
-    const p = encuentroActual;
-    if (!p || capturando) return;
-    capturando = true;
-    Sonido.iniciar();
+  /* ---------------- 🎯 Lanzar la Pokébola con el dedo ----------------
+     Se arrastra la Pokébola y se suelta hacia arriba. La velocidad del dedo
+     da la fuerza y la dirección. Si pasa cerca del Pokémon, ¡le pega!
+     Cada fallo da más ayuda y, después de dos, aparece "Lanzar por mí". */
+  const Tiro = (() => {
+    const dock = $("#enc-dock"), bola = $("#bola-tiro"), pista = $("#enc-pista"), mano = $("#enc-mano");
+    const btnAuto = $("#btn-auto"), nucleo = $("#diana-nucleo");
+    let p = null, fase = "nada", fallos = 0, turno = 0, puntero = null;
+    const pos = { x: 0, y: 0 };
+    let agarre = { x: 0, y: 0 }, desfase = { x: 0, y: 0 }, muestras = [];
+    let tMano = 0, tAuto = 0;
+
+    const nombreBola = () => (p && p.legendario ? "la Master Ball" : "la Pokébola");
+    // Hora del evento en el mismo reloj que performance.now() (algunos navegadores viejos usan otro)
+    const reloj = (ev) => (ev && Math.abs(ev.timeStamp - performance.now()) < 3000 ? ev.timeStamp : performance.now());
+
+    function reposo() {
+      const b = $("#enc-base").getBoundingClientRect();
+      return { x: b.left + b.width / 2, y: b.top + b.height / 2 - 30 };
+    }
+    function colocar(x, y, extra = "") {
+      pos.x = x; pos.y = y;
+      bola.style.transform = T(x, y, extra);
+    }
+    function decir(t, aviso = false) {
+      pista.textContent = t;
+      pista.classList.remove("aviso");
+      if (aviso) { void pista.offsetWidth; pista.classList.add("aviso"); }
+    }
+    function programarMano(ms) {
+      clearTimeout(tMano);
+      mano.classList.remove("activa");
+      tMano = setTimeout(() => { if (fase === "lista") mano.classList.add("activa"); }, ms);
+    }
+    function objetivo() {
+      const tam = arPos.tam || 160;
+      return { x: arPos.vx || arMeta.x, y: (arPos.vy || arMeta.y) + tam * 0.06, tam };
+    }
+
+    // Zona libre para el Pokémon: entre el cartel de arriba y la Pokébola de abajo
+    function medirLimites() {
+      const c = $("#enc-cartel");
+      limEnc = { arriba: c.offsetTop + c.offsetHeight + 14, abajo: dock.offsetTop + pista.offsetTop - 12 };
+      reajustarAR();
+    }
+
+    function nuevaBola(conPop = true) {
+      bola.innerHTML = "";
+      bola.appendChild(nuevaPB(p.legendario ? "master" : ""));
+      bola.classList.remove("oculto", "agarrada");
+      const r = reposo();
+      colocar(r.x, r.y);
+      fase = "lista";
+      if (conPop && !REDUCIDO) {
+        bola.firstElementChild.animate([
+          { transform: "scale(0) rotate(-200deg)", opacity: 0 },
+          { transform: "scale(1.15) rotate(12deg)", opacity: 1, offset: 0.7 },
+          { transform: "none", opacity: 1 },
+        ], { duration: 480, easing: "cubic-bezier(.2,.8,.2,1)" });
+      }
+      programarMano(fallos ? 500 : 1300);
+    }
+
+    function preparar(nuevo) {
+      p = nuevo;
+      turno++;
+      fallos = 0;
+      clearTimeout(tAuto);
+      btnAuto.classList.add("oculto");
+      document.body.classList.add("con-tiro");
+      decir("Desliza " + nombreBola() + " hacia arriba ☝️");
+      medirLimites();
+      nuevaBola();
+      // Si en un rato no lo ha logrado, aparece la ayuda
+      tAuto = setTimeout(() => { if (fase === "lista") btnAuto.classList.remove("oculto"); }, 10000);
+    }
+
+    function quitar() {
+      turno++;
+      fase = "nada";
+      p = null;
+      puntero = null;
+      clearTimeout(tMano); clearTimeout(tAuto);
+      mano.classList.remove("activa");
+      bola.classList.add("oculto");
+      bola.innerHTML = "";
+      document.body.classList.remove("con-tiro");
+      $$(".bola-vuelo.fallida").forEach((el) => el.remove());
+      if (limEnc) { limEnc = null; if (!capturando) reajustarAR(); }
+    }
+
+    /* --- El dedo --- */
+    dock.addEventListener("pointerdown", (e) => {
+      if (fase !== "lista" || e.target.closest("button")) return;
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      e.preventDefault();
+      Sonido.iniciar();
+      puntero = e.pointerId;
+      try { dock.setPointerCapture(puntero); } catch (err) {}
+      fase = "agarrada";
+      // Si se toca la bola se conserva el punto de agarre; si no, la bola salta bajo el dedo
+      const cerca = Math.hypot(e.clientX - pos.x, e.clientY - pos.y) < 64;
+      desfase = cerca ? { x: pos.x - e.clientX, y: pos.y - e.clientY } : { x: 0, y: -14 };
+      muestras = [];
+      bola.classList.add("agarrada");
+      clearTimeout(tMano);
+      mano.classList.remove("activa");
+      Sonido.agarrar();
+      vibrar(10);
+      mover(e);
+      agarre = { x: pos.x, y: pos.y };
+    });
+    dock.addEventListener("pointermove", (e) => { if (fase === "agarrada" && e.pointerId === puntero) mover(e); });
+    dock.addEventListener("pointerup", (e) => { if (fase === "agarrada" && e.pointerId === puntero) soltar(e); });
+    dock.addEventListener("pointercancel", (e) => {
+      if (fase === "agarrada" && e.pointerId === puntero) { puntero = null; volverAReposo(); }
+    });
+
+    function mover(e) {
+      const lista = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+      for (const ev of lista.length ? lista : [e]) {
+        muestras.push({
+          x: limitar(ev.clientX + desfase.x, 24, innerWidth - 24),
+          y: limitar(ev.clientY + desfase.y, 24, innerHeight - 24),
+          t: reloj(ev),
+        });
+      }
+      const ult = muestras[muestras.length - 1];
+      while (muestras.length > 2 && ult.t - muestras[0].t > 160) muestras.shift();
+      const inclina = limitar((ult.x - pos.x) * 1.4, -28, 28);
+      colocar(ult.x, ult.y, `rotate(${inclina.toFixed(1)}deg) scale(1.08)`);
+    }
+
+    function volverAReposo(aviso) {
+      fase = "volviendo";
+      bola.classList.remove("agarrada");
+      const r = reposo(), de = { x: pos.x, y: pos.y }, mi = turno;
+      colocar(r.x, r.y);
+      bola.animate([{ transform: T(de.x, de.y) }, { transform: T(r.x, r.y) }], { duration: 420, easing: "cubic-bezier(.2,1.4,.4,1)" })
+        .finished.then(() => { if (mi === turno && fase === "volviendo") { fase = "lista"; programarMano(300); } }).catch(() => {});
+      if (aviso) decir(aviso, true);
+    }
+
+    function soltar(e) {
+      puntero = null;
+      bola.classList.remove("agarrada");
+      // Velocidad del dedo en los últimos ~110 ms (px por milisegundo)
+      const ahora = reloj(e);
+      const ventana = muestras.filter((m) => ahora - m.t <= 110);
+      let vx = 0, vy = 0;
+      if (ventana.length >= 2) {
+        const a = ventana[0], b = ventana[ventana.length - 1];
+        const dt = Math.max(14, b.t - a.t);
+        vx = (b.x - a.x) / dt; vy = (b.y - a.y) / dt;
+      }
+      const r = reposo(), rapidez = Math.hypot(vx, vy);
+      let dir = null, fuerza = 0;
+      if (rapidez > 0.28 && vy < -0.2) {
+        dir = { x: vx / rapidez, y: vy / rapidez }; fuerza = rapidez;
+      } else if (r.y - pos.y > 80) {
+        // La subió y la soltó despacito: un lanzamiento suave en la dirección en que la llevó
+        const dx = pos.x - agarre.x, dy = pos.y - agarre.y, d = Math.hypot(dx, dy) || 1;
+        if (dy < 0) { dir = { x: dx / d, y: dy / d }; fuerza = 0.25; }
+      }
+      if (!dir || dir.y > -0.3) {
+        const movio = Math.hypot(pos.x - r.x, pos.y - r.y) > 26;
+        volverAReposo(!movio ? "Arrastra " + nombreBola() + " y suéltala hacia arriba ☝️" :
+          pos.y < r.y - 20 && Math.abs(pos.x - r.x) < r.y - pos.y ? "¡Más rápido! Desliza y suelta de golpe 💨" :
+          "¡Desliza hacia ARRIBA, hacia el Pokémon! ☝️");
+        return;
+      }
+      lanzarBola(pos.x, pos.y, dir, fuerza);
+    }
+
+    // ¿Le pega? Proyecta la línea del lanzamiento y mide qué tan cerca pasa del Pokémon
+    function resolver(x0, y0, dir, fuerza, perfecto) {
+      const o = objetivo();
+      const rx = o.x - x0, ry = o.y - y0;
+      const along = rx * dir.x + ry * dir.y;          // qué tan lejos queda, siguiendo la línea
+      const perp = rx * dir.y - ry * dir.x;           // qué tan de lado pasa
+      const alcance = 60 + Math.min(fuerza, 6) * 300;
+      const radio = Math.max(o.tam * 0.55, along * 0.27) * (1 + 0.4 * fallos) * (p.legendario ? 1.15 : 1);
+      const lado = { x: dir.x * along - rx, y: dir.y * along - ry };   // por dónde pasa respecto al centro
+      if (perfecto || Math.hypot(rx, ry) < o.tam * 0.42) return { tipo: "acierto", o, lado: { x: 0, y: 0 } };
+      if (along > 0 && Math.abs(perp) <= radio) {
+        if (alcance >= along - radio * 0.5) return { tipo: "acierto", o, lado };
+        return { tipo: "corto", o, alcance };
+      }
+      return { tipo: "lado", o, alcance: Math.max(220, along + o.tam * 0.9), along, lado };
+    }
+
+    // Vuelo en arco (curva de Bézier), girando, alejándose (se hace chiquita) y con estela
+    function volar(cont, desde, haciaFn, op) {
+      const mi = turno;
+      return new Promise((listo) => {
+        const t0 = performance.now();
+        let paso = false;
+        (function cuadro(ts) {
+          if (mi !== turno) { listo(null); return; }
+          const t = limitar((ts - t0) / op.dur, 0, 1);
+          const u = 1 - Math.pow(1 - t, 2);
+          const fin = haciaFn();
+          const cx = desde.x + (fin.x - desde.x) * 0.5, cy = Math.min(desde.y, fin.y) - op.alto;
+          const a = (1 - u) * (1 - u), b = 2 * (1 - u) * u, c = u * u;
+          const x = a * desde.x + b * cx + c * fin.x, y = a * desde.y + b * cy + c * fin.y;
+          const s = 1 + (op.escFin - 1) * u;
+          cont.style.transform = T(x, y, `rotate(${(op.giro * u).toFixed(1)}deg) scale(${s.toFixed(3)})`);
+          if (op.desvanecer) cont.style.opacity = String(1 - limitar((t - 0.7) / 0.3, 0, 1));
+          if (!REDUCIDO && Math.random() < 0.75) estela(x, y, s);
+          if (op.alPasar && !paso && t >= op.alPasar.t) { paso = true; op.alPasar.fn(); }
+          if (t < 1) requestAnimationFrame(cuadro); else listo({ x, y, s });
+        })(t0);
+      });
+    }
+
+    // Reacciones del Pokémon cuando falla el tiro
+    function esquivar(lado) {
+      Sonido.esquivar();
+      if (REDUCIDO) return;
+      const t = arPos.tam || 160, dx = lado * t * 0.24;
+      cuerpo.animate([
+        { transform: "translate(0, 0)" },
+        { transform: `translate(${dx}px, ${-t * 0.12}px) rotate(${lado * 9}deg)`, offset: 0.35 },
+        { transform: `translate(${dx}px, 0) rotate(0deg)`, offset: 0.6 },
+        { transform: "translate(0, 0)" },
+      ], { duration: 760, easing: "cubic-bezier(.3,.7,.4,1)" });
+    }
+    function reirse() {
+      Sonido.esquivar();
+      if (REDUCIDO) return;
+      const t = arPos.tam || 160;
+      cuerpo.animate([
+        { transform: "translateY(0)" }, { transform: `translateY(${-t * 0.09}px)` }, { transform: "translateY(0)" },
+        { transform: `translateY(${-t * 0.06}px)` }, { transform: "translateY(0)" },
+      ], { duration: 620, easing: "ease-in-out" });
+    }
+
+    // Qué tan bueno fue el tiro: depende de qué tan chiquita estaba la diana al pegar
+    function calificar(x, y) {
+      const o = objetivo();
+      const m = /matrix\(\s*([-\d.e]+)/.exec(getComputedStyle(nucleo).transform || "");
+      const esc = m ? Math.abs(parseFloat(m[1])) : 1;
+      if (Math.hypot(x - o.x, y - o.y) > esc * o.tam * 0.39 + o.tam * 0.09) return null;
+      if (esc <= 0.45) return { nivel: 3, texto: "¡Excelente!", color: "#ff4d6d" };
+      if (esc <= 0.72) return { nivel: 2, texto: "¡Genial!", color: "#ffcb45" };
+      return { nivel: 1, texto: "¡Bien!", color: "#4ade80" };
+    }
+
+    async function lanzarBola(x0, y0, dir, fuerza, perfecto = false) {
+      const res = resolver(x0, y0, dir, fuerza, perfecto);
+      const mi = turno, poke = p, o = res.o;
+      fase = "volando";
+      clearTimeout(tMano); clearTimeout(tAuto);
+      mano.classList.remove("activa");
+      bola.classList.add("oculto");
+      const cont = document.createElement("div");
+      cont.className = "bola-vuelo";
+      const pb = nuevaPB(poke.legendario ? "master" : "");
+      cont.appendChild(pb);
+      cont.style.transform = T(x0, y0);
+      document.body.appendChild(cont);
+      Sonido.lanzar();
+      vibrar(15);
+      const escFin = limitar((o.tam * 0.24) / 72, 0.5, 0.85);
+
+      if (res.tipo === "acierto") {
+        // ¡Le pega! Desde aquí ya nada puede interrumpir la captura
+        capturando = true;
+        $("#encuentro").classList.add("lanzado");
+        const lim = o.tam * 0.28, largo = Math.hypot(res.lado.x, res.lado.y);
+        const k = largo > 0 ? Math.min(largo * 0.6, lim) / largo : 0;
+        const ox = res.lado.x * k, oy = res.lado.y * k;
+        const fin = () => { const t = objetivo(); return { x: t.x + ox, y: t.y + oy }; };
+        const f0 = fin(), d = Math.hypot(f0.x - x0, f0.y - y0);
+        const r = await volar(cont, { x: x0, y: y0 }, fin,
+          { dur: limitar(380 + d * 0.6, 520, 860), escFin, alto: limitar(d * 0.3, 60, 200), giro: 720 });
+        if (!r) { cont.remove(); capturando = false; return; }
+        const calif = calificar(r.x, r.y);
+        quitar();
+        capturar(poke, cont, pb, r.x, r.y, escFin, calif);
+        return;
+      }
+
+      // ---- No le pegó ----
+      fallos++;
+      cont.classList.add("fallida");
+      if (res.tipo === "corto") {
+        const fin = { x: x0 + dir.x * res.alcance, y: y0 + dir.y * res.alcance };
+        const prop = limitar(res.alcance / Math.max(1, Math.hypot(o.x - x0, o.y - y0)), 0.2, 1);
+        const esc = 1 + (escFin - 1) * prop;
+        const r = await volar(cont, { x: x0, y: y0 }, () => fin,
+          { dur: limitar(300 + res.alcance * 0.7, 380, 700), escFin: esc, alto: limitar(res.alcance * 0.35, 40, 160), giro: 540 });
+        if (!r) { cont.remove(); return; }
+        Sonido.rebote();
+        const lado = dir.x >= 0 ? 1 : -1;
+        const S = (g) => `rotate(${g}deg) scale(${esc.toFixed(3)})`;
+        await cont.animate([
+          { transform: T(r.x, r.y, S(540)), opacity: 1 },
+          { transform: T(r.x + lado * 28, r.y - 26 * esc, S(640)), opacity: 1, offset: 0.32 },
+          { transform: T(r.x + lado * 52, r.y, S(740)), opacity: 1, offset: 0.58 },
+          { transform: T(r.x + lado * 92, r.y, S(900)), opacity: 0 },
+        ], { duration: 720, easing: "ease-out", fill: "forwards" }).finished.catch(() => {});
+        if (mi !== turno) { cont.remove(); return; }
+        Sonido.fallo();
+        reirse();
+        decir("¡Le faltó fuerza! Desliza más rápido 💪", true);
+      } else {
+        const fin = { x: limitar(x0 + dir.x * res.alcance, 24, innerWidth - 24), y: Math.max(-30, y0 + dir.y * res.alcance) };
+        const u = limitar(res.along / res.alcance, 0, 1), tPasa = 1 - Math.sqrt(1 - u);
+        const ladoEsquiva = res.lado.x > 0 ? -1 : 1;
+        const r = await volar(cont, { x: x0, y: y0 }, () => fin, {
+          dur: limitar(420 + res.alcance * 0.5, 560, 900), escFin: escFin * 0.6, alto: limitar(res.alcance * 0.22, 40, 170),
+          giro: 900, desvanecer: true, alPasar: { t: Math.max(0, tPasa - 0.2), fn: () => esquivar(ladoEsquiva) },
+        });
+        if (!r) { cont.remove(); return; }
+        Sonido.fallo();
+        decir("¡Casi! Apunta directo al Pokémon 🎯", true);
+      }
+      cont.remove();
+      if (mi !== turno) return;
+      if (fallos >= 2) btnAuto.classList.remove("oculto");
+      await espera(260);
+      if (mi !== turno) return;
+      Sonido.aparecerBola();
+      nuevaBola();
+    }
+
+    function auto() {
+      if (fase !== "lista" || !p) return;
+      Sonido.iniciar();
+      const r = reposo(), o = objetivo();
+      const d = Math.hypot(o.x - r.x, o.y - r.y) || 1;
+      decir("¡Allá va! 🎯");
+      lanzarBola(r.x, r.y, { x: (o.x - r.x) / d, y: (o.y - r.y) / d }, 3, true);
+    }
+
+    addEventListener("resize", () => {
+      if (!p) return;
+      medirLimites();
+      if (fase === "lista") { const r = reposo(); colocar(r.x, r.y); }
+    });
+    // Con teclado: Enter o Espacio lanzan
+    document.addEventListener("keydown", (e) => {
+      if (fase !== "lista" || (e.key !== "Enter" && e.key !== " ")) return;
+      if (e.target.closest && e.target.closest("button, input, textarea")) return;
+      e.preventDefault();
+      auto();
+    });
+
+    return { preparar, quitar, auto };
+  })();
+
+  /* ---------------- Captura: la Pokébola atrapa al Pokémon ---------------- */
+  async function capturar(p, cont, pb, ix, iy, esc, calif) {
+    const S = (extra = "") => `${extra} scale(${esc.toFixed(3)})`;
     $("#encuentro").classList.add("oculto");
     $("#burbuja").classList.add("oculto");
     $("#mensaje-grande").classList.add("oculto");
-
     const tam = arPos.tam || 160;
     const tx = arPos.vx || innerWidth / 2, ty = arPos.vy || innerHeight / 2;
-    const sx = innerWidth / 2, sy = innerHeight + 60;
-    const bx = tx, byAire = Math.max(70, ty - tam * 0.62);
-    const cont = document.createElement("div");
-    cont.className = "bola-vuelo";
-    const pb = nuevaPB(p.legendario ? "master" : "");
-    cont.appendChild(pb);
-    document.body.appendChild(cont);
 
-    // 1) Vuelo en arco, girando y con estela
-    Sonido.lanzar();
-    await new Promise((listo) => {
-      const t0 = performance.now(), dur = 720;
-      (function paso(ts) {
-        const t = Math.min(1, (ts - t0) / dur), e = 1 - Math.pow(1 - t, 2);
-        const x = sx + (bx - sx) * e;
-        const y = sy + (byAire - sy) * e - Math.sin(Math.PI * e) * 170;
-        cont.style.transform = T(x, y, `rotate(${1080 * e}deg) scale(${1.6 - 0.6 * e})`);
-        if (!REDUCIDO && Math.random() < 0.8) estela(x, y);
-        if (t < 1) requestAnimationFrame(paso); else listo();
-      })(t0);
-    });
-
-    // 2) Golpe, rebote y se abre
+    // 1) ¡Golpe! Rebota hacia arriba del Pokémon dando una vuelta
     Sonido.impacto();
     vibrar(30);
-    const by2 = byAire - 28;
-    await cont.animate([{ transform: T(bx, byAire) }, { transform: T(bx, by2) }],
-      { duration: 200, easing: "ease-out", fill: "forwards" }).finished;
+    chispas(ix, iy, 12, "#ffffff", 80 * esc + 20);
+    if (calif) {
+      const el = document.createElement("div");
+      el.className = "calif";
+      el.style.setProperty("--c", calif.color);
+      el.textContent = calif.texto;
+      document.body.appendChild(el);
+      const cx = limitar(ix, 120, innerWidth - 120), cy = Math.max(64, Math.max(70, ty - tam * 0.62 - 18) - 66);
+      el.animate([
+        { transform: T(cx, cy + 30, "scale(.3)"), opacity: 0 },
+        { transform: T(cx, cy, "scale(1.15)"), opacity: 1, offset: 0.16 },
+        { transform: T(cx, cy - 10, "scale(1)"), opacity: 1, offset: 0.72 },
+        { transform: T(cx, cy - 40, "scale(.9)"), opacity: 0 },
+      ], { duration: 1500, easing: "cubic-bezier(.2,.8,.2,1)", fill: "both" }).finished.then(() => el.remove());
+      Sonido.calif(calif.nivel);
+      if (calif.nivel === 3) estrellasVuelan(ix, iy);
+    }
+    const bx = tx + (ix - tx) * 0.4, by2 = Math.max(70, ty - tam * 0.62 - 18);
+    await cont.animate([
+      { transform: T(ix, iy, S("rotate(0deg)")) },
+      { transform: T((ix + bx) / 2, Math.min(iy, by2) - 30, S("rotate(-220deg)")), offset: 0.6 },
+      { transform: T(bx, by2, S("rotate(-360deg)")) },
+    ], { duration: 440, easing: "cubic-bezier(.2,.75,.35,1)", fill: "forwards" }).finished;
     pb.classList.add("abierta");
     chispas(bx, by2, 10, "#ffffff", 70);
 
-    // 3) Rayo rojo: el Pokémon se vuelve luz y entra a la bola
+    // 2) Rayo rojo: el Pokémon se vuelve luz y entra a la bola
     Sonido.absorber();
     const rayo = document.createElement("div");
     rayo.className = "rayo";
@@ -948,28 +1321,29 @@
     arVisible = false;
     pb.classList.remove("abierta");
 
-    // 4) Cae al suelo y rebota
+    // 3) Cae al suelo y rebota
     const suelo = Math.min(ty + tam * 0.42, innerHeight - 130);
     const sombra = document.createElement("div");
     sombra.className = "suelo-sombra";
     document.body.appendChild(sombra);
     sombra.animate([
-      { transform: `translate(${bx}px, ${suelo + 28}px) scale(.3)`, opacity: 0.2 },
-      { transform: `translate(${bx}px, ${suelo + 28}px) scale(1)`, opacity: 1 },
+      { transform: `translate(${bx}px, ${suelo + 36 * esc}px) scale(${0.3 * esc})`, opacity: 0.2 },
+      { transform: `translate(${bx}px, ${suelo + 36 * esc}px) scale(${esc * 1.2})`, opacity: 1 },
     ], { duration: 420, fill: "both" });
     await cont.animate([
-      { transform: T(bx, by2), easing: "cubic-bezier(.5,0,1,.5)" },
-      { transform: T(bx, suelo), offset: 0.55, easing: "cubic-bezier(0,.5,.5,1)" },
-      { transform: T(bx, suelo - 34), offset: 0.75, easing: "cubic-bezier(.5,0,1,.5)" },
-      { transform: T(bx, suelo), offset: 0.9, easing: "cubic-bezier(0,.5,.5,1)" },
-      { transform: T(bx, suelo - 8), offset: 0.95 },
-      { transform: T(bx, suelo) },
+      { transform: T(bx, by2, S()), easing: "cubic-bezier(.5,0,1,.5)" },
+      { transform: T(bx, suelo, S()), offset: 0.55, easing: "cubic-bezier(0,.5,.5,1)" },
+      { transform: T(bx, suelo - 34, S()), offset: 0.75, easing: "cubic-bezier(.5,0,1,.5)" },
+      { transform: T(bx, suelo, S()), offset: 0.9, easing: "cubic-bezier(0,.5,.5,1)" },
+      { transform: T(bx, suelo - 8, S()), offset: 0.95 },
+      { transform: T(bx, suelo, S()) },
     ], { duration: 680, fill: "forwards" }).finished;
     Sonido.rebote();
 
-    // 5) Se menea tres veces…
+    // 4) Se menea… (con un tiro excelente basta un meneo: ¡captura crítica!)
+    const meneos = calif && calif.nivel === 3 ? 1 : 3;
     pb.style.transformOrigin = "50% 88%";
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < meneos; i++) {
       await espera(i === 0 ? 380 : 440);
       pb.classList.add("brilla");
       Sonido.meneo();
@@ -981,7 +1355,7 @@
       pb.classList.remove("brilla");
     }
 
-    // 6) ¡Clic! Atrapado
+    // 5) ¡Clic! Atrapado
     await espera(320);
     pb.classList.add("cerrada");
     Sonido.atrapado();
@@ -1001,16 +1375,17 @@
       setTimeout(() => FX.confeti(innerWidth * 0.8, innerHeight * 0.3, 120), 800);
       await espera(2500);
     } else {
-      mensajeGrande("¡Atrapado!");
+      mensajeGrande(meneos === 1 ? "¡Captura crítica!" : "¡Atrapado!");
       await espera(1500);
     }
-    cont.animate([{ opacity: 1 }, { opacity: 0, transform: T(bx, suelo, "scale(.3)") }], { duration: 260, fill: "forwards" })
+    cont.animate([{ opacity: 1 }, { opacity: 0, transform: T(bx, suelo, `scale(${(esc * 0.3).toFixed(3)})`) }], { duration: 260, fill: "forwards" })
       .finished.then(() => cont.remove());
     sombra.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, fill: "forwards" }).finished.then(() => sombra.remove());
     $("#mensaje-grande").classList.add("oculto");
 
     $("#fondo-encuentro").classList.add("oculto");
     document.body.classList.remove("con-encuentro");
+    limEnc = null;
     encuentroActual = null;
     mostrando = p.id; // ya está dentro de la Pokébola: no reaparece hasta dejar de apuntar
     sinCamara = false;
@@ -1198,8 +1573,9 @@
       cx.stroke();
       const im = imgs[p.id];
       if (im && im.complete && im.naturalWidth) {
-        const s = Math.min((r * 1.7) / im.naturalWidth, (r * 1.7) / im.naturalHeight);
-        cx.drawImage(im, x - (im.naturalWidth * s) / 2, y - (im.naturalHeight * s) / 2, im.naturalWidth * s, im.naturalHeight * s);
+        const c = recorteDe(im);
+        const s = Math.min((r * 1.7) / c.w, (r * 1.7) / c.h);
+        cx.drawImage(im, c.x, c.y, c.w, c.h, x - (c.w * s) / 2, y - (c.h * s) / 2, c.w * s, c.h * s);
       } else {
         cx.font = `${Math.round(r * 1.05)}px ${FUENTE}`;
         cx.textAlign = "center"; cx.textBaseline = "middle";
@@ -1288,24 +1664,50 @@
     const PUESTO_LEG = [0.80, 0.29, 0.31, 8];
     const pegs = {};
 
+    // Caja del dibujo dentro de la imagen (las imágenes son cuadradas, con aire alrededor)
+    function recorteDe(im) {
+      if (im._caja) return im._caja;
+      const c = document.createElement("canvas");
+      const k = 160 / Math.max(im.naturalWidth, im.naturalHeight);
+      c.width = Math.max(1, Math.round(im.naturalWidth * k));
+      c.height = Math.max(1, Math.round(im.naturalHeight * k));
+      const g = c.getContext("2d", { willReadFrequently: true });
+      g.drawImage(im, 0, 0, c.width, c.height);
+      let x0 = c.width, y0 = c.height, x1 = -1, y1 = -1;
+      try {
+        const d = g.getImageData(0, 0, c.width, c.height).data;
+        for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) {
+          if (d[(y * c.width + x) * 4 + 3] > 16) {
+            if (x < x0) x0 = x; if (x > x1) x1 = x;
+            if (y < y0) y0 = y; if (y > y1) y1 = y;
+          }
+        }
+      } catch (e) { x1 = -1; }
+      if (x1 < 0) return (im._caja = { x: 0, y: 0, w: im.naturalWidth, h: im.naturalHeight });
+      x0 = Math.max(0, x0 - 1); y0 = Math.max(0, y0 - 1);
+      x1 = Math.min(c.width - 1, x1 + 1); y1 = Math.min(c.height - 1, y1 + 1);
+      return (im._caja = { x: x0 / k, y: y0 / k, w: (x1 - x0 + 1) / k, h: (y1 - y0 + 1) / k });
+    }
+
     // Convierte la imagen en un sticker: borde blanco + sombra (se calcula una sola vez)
     function pegatina(p, caja) {
       const clave = p.id + "@" + caja;
       if (pegs[clave]) return pegs[clave];
       const im = imgs[p.id];
       if (!im || !im.complete || !im.naturalWidth) return null;
-      const e = Math.min(caja / im.naturalWidth, caja / im.naturalHeight);
-      const w = Math.round(im.naturalWidth * e), h = Math.round(im.naturalHeight * e);
+      const rc = recorteDe(im);
+      const e = Math.min(caja / rc.w, caja / rc.h);
+      const w = Math.round(rc.w * e), h = Math.round(rc.h * e);
       const b = Math.max(6, Math.round(caja * 0.032)), m = b + 34;
       const sil = document.createElement("canvas"); sil.width = w; sil.height = h;
       const sg = sil.getContext("2d");
-      sg.drawImage(im, 0, 0, w, h);
+      sg.drawImage(im, rc.x, rc.y, rc.w, rc.h, 0, 0, w, h);
       sg.globalCompositeOperation = "source-in";
       sg.fillStyle = "#fff"; sg.fillRect(0, 0, w, h);
       const st = document.createElement("canvas"); st.width = w + 2 * b; st.height = h + 2 * b;
       const tg = st.getContext("2d");
       for (let k = 0; k < 24; k++) { const a = (k / 24) * Math.PI * 2; tg.drawImage(sil, b + Math.cos(a) * b, b + Math.sin(a) * b); }
-      tg.drawImage(im, b, b, w, h);
+      tg.drawImage(im, rc.x, rc.y, rc.w, rc.h, b, b, w, h);
       const c = document.createElement("canvas"); c.width = st.width + 2 * m; c.height = st.height + 2 * m;
       const g = c.getContext("2d");
       g.shadowColor = p.legendario ? "rgba(255, 203, 69, .95)" : "rgba(0, 0, 0, .42)";
@@ -1504,7 +1906,6 @@
     $(".estrellas.e1").style.boxShadow = gen(70);
     $(".estrellas.e2").style.boxShadow = gen(50);
     $(".hero-pb").replaceWith(nuevaPB());
-    $("#btn-lanzar .pb-lugar").replaceWith(nuevaPB("pb-mini"));
   }
 
   function entradaHero() {
@@ -1515,32 +1916,156 @@
     });
   }
 
-  async function intro() {
+  /* ---------------- Intro: tocar la Pokébola y que se abra ----------------
+     Pantalla de inicio: la Pokébola espera un toque (eso también enciende el sonido).
+     Se aprieta, se menea, se carga de energía, se abre con un destello y
+     los Pokémon salen volando como luces. Luego aparece la portada. */
+  function intro(alTerminar) {
+    const el = $("#intro");
+    const conEnlace = !!idDesdeTexto(location.search);
     let visto = false;
     try { visto = sessionStorage.getItem("pokecam-intro") === "1"; } catch (e) {}
-    if (visto || REDUCIDO || new URLSearchParams(location.search).has("p")) { entradaHero(); return; }
-    try { sessionStorage.setItem("pokecam-intro", "1"); } catch (e) {}
-    const el = $("#intro");
-    const pb = nuevaPB();
-    el.querySelector(".intro-bola").replaceWith(pb);
+    if (REDUCIDO || (visto && !conEnlace)) { el.remove(); entradaHero(); alTerminar(); return; }
+    const corta = visto || conEnlace;
+    if (conEnlace) {
+      $("#intro-sobre").textContent = "¡Encontraste una esfera!";
+      $("#intro-toca").textContent = "¡Un Pokémon te espera! Toca la Pokébola";
+    }
+    document.body.classList.add("con-intro");
     el.classList.remove("oculto");
-    try {
-      await pb.animate([
-        { transform: "translateY(-70vh) rotate(-540deg)" },
-        { transform: "translateY(0) rotate(0)", offset: 0.75 },
-        { transform: "translateY(-16px)", offset: 0.88 },
-        { transform: "translateY(0)" },
-      ], { duration: 900, easing: "cubic-bezier(.3,.9,.4,1)", fill: "both" }).finished;
-      await pb.animate([{ transform: "rotate(0)" }, { transform: "rotate(-16deg)" }, { transform: "rotate(13deg)" }, { transform: "rotate(0)" }],
-        { duration: 520, easing: "ease-in-out" }).finished;
-      pb.classList.add("abierta");
-      await espera(120);
-      await el.querySelector(".intro-luz").animate([{ transform: "scale(0)" }, { transform: "scale(45)" }],
-        { duration: 520, easing: "cubic-bezier(.6,0,.9,.5)", fill: "forwards" }).finished;
-    } catch (e) {}
-    entradaHero();
-    await el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 450, fill: "forwards" }).finished;
-    el.remove();
+    const bola = $("#intro-bola"), ib = $("#ib"), arriba = $("#ib-arriba"), boton = $("#ib-boton");
+    const anima = (elem, kf, op) => elem.animate(kf, op).finished.catch(() => {});
+    let empezo = false, saltado = false, terminado = false;
+
+    async function terminar() {
+      if (terminado) return;
+      terminado = true;
+      const flash = $("#intro-flash");
+      await anima(flash, [{ opacity: getComputedStyle(flash).opacity }, { opacity: 1 }], { duration: saltado ? 160 : 240, fill: "forwards" });
+      document.body.classList.remove("con-intro");
+      entradaHero();
+      alTerminar();
+      await anima(el, [{ opacity: 1 }, { opacity: 0 }], { duration: 560, easing: "ease-out", fill: "forwards" });
+      el.remove();
+    }
+
+    // Chispas de luz que la Pokébola "absorbe" al cargarse
+    function absorber(cx, cy, tam) {
+      for (let i = 0; i < 18; i++) {
+        const d = document.createElement("div");
+        d.className = "chispa";
+        d.style.setProperty("--c", i % 3 ? "#7FD8FF" : "#FFCB45");
+        document.body.appendChild(d);
+        const ang = Math.random() * Math.PI * 2, r = tam * (0.9 + Math.random() * 0.8);
+        d.animate([
+          { transform: `translate(${cx + Math.cos(ang) * r}px, ${cy + Math.sin(ang) * r}px) scale(1.4)`, opacity: 0 },
+          { opacity: 1, offset: 0.3 },
+          { transform: `translate(${cx}px, ${cy}px) scale(.2)`, opacity: 0.9 },
+        ], { duration: 520, delay: i * 22, easing: "cubic-bezier(.55,0,.9,.4)", fill: "both" }).finished.then(() => d.remove());
+      }
+    }
+
+    // Los Pokémon salen volando como siluetas de luz
+    function escapan(cx, cy) {
+      const lista = LISTA.slice(0, 8);
+      const n = lista.length, lejos = Math.max(innerWidth, innerHeight) * 0.8;
+      lista.forEach((p, i) => {
+        const im = dibujoDe(p);
+        im.alt = "";
+        im.classList.add("intro-poke");
+        el.appendChild(im);
+        const ang = -Math.PI / 2 + (i - (n - 1) / 2) * (Math.PI * 1.5 / Math.max(1, n - 1)) + (Math.random() - 0.5) * 0.25;
+        const mx = cx + Math.cos(ang) * lejos * 0.42, my = cy + Math.sin(ang) * lejos * 0.42 - 40;
+        const fx = cx + Math.cos(ang) * lejos, fy = cy + Math.sin(ang) * lejos;
+        const giro = (Math.random() < 0.5 ? -1 : 1) * (200 + Math.random() * 200);
+        im.animate([
+          { transform: T(cx, cy, "scale(.1) rotate(0deg)"), opacity: 0 },
+          { transform: T((cx + mx) / 2, (cy + my) / 2 - 30, "scale(.9) rotate(" + giro * 0.3 + "deg)"), opacity: 1, offset: 0.18 },
+          { transform: T(mx, my, "scale(1.1) rotate(" + giro * 0.6 + "deg)"), opacity: 1, offset: 0.5 },
+          { transform: T(fx, fy, "scale(.7) rotate(" + giro + "deg)"), opacity: 0 },
+        ], { duration: 1500, delay: 60 + i * 110, easing: "cubic-bezier(.25,.7,.4,1)", fill: "both" }).finished.then(() => im.remove());
+        setTimeout(() => Sonido.escapa(i), 60 + i * 110);
+      });
+    }
+
+    async function empezar() {
+      if (empezo) return;
+      empezo = true;
+      Sonido.iniciar();
+      try { sessionStorage.setItem("pokecam-intro", "1"); } catch (e) {}
+      el.classList.add("empezo");
+      $("#intro-saltar").classList.remove("oculto");
+      vibrar(20);
+
+      // 1) Se aprieta el botón
+      Sonido.click();
+      await anima(ib, [{ transform: "scale(1)" }, { transform: "scale(.9, .86)" }, { transform: "scale(1.06)" }, { transform: "scale(1)" }],
+        { duration: 340, easing: "ease-out" });
+      if (saltado) return;
+
+      // 2) Se menea (tres veces; una sola si es la versión corta)
+      for (let i = 0, n = corta ? 1 : 3; i < n; i++) {
+        boton.classList.add("brilla");
+        Sonido.meneo();
+        vibrar(18);
+        await anima(ib, [{ transform: "rotate(0)" }, { transform: "rotate(-17deg)" }, { transform: "rotate(13deg)" },
+          { transform: "rotate(-5deg)" }, { transform: "rotate(0)" }], { duration: 480, easing: "ease-in-out" });
+        boton.classList.remove("brilla");
+        if (saltado) return;
+        await espera(110);
+      }
+
+      // 3) Se carga de energía: tiembla, brilla y absorbe chispas
+      const r = bola.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      Sonido.carga();
+      el.classList.add("cargando");
+      absorber(cx, cy, r.width);
+      await anima(ib, [
+        { transform: "translate(0, 0) scale(1)" }, { transform: "translate(-3px, 2px) scale(1.02)" },
+        { transform: "translate(3px, -2px) scale(1.03)" }, { transform: "translate(-2px, -3px) scale(1.04)" },
+        { transform: "translate(2px, 3px) scale(1.05)" }, { transform: "translate(0, 0) scale(1.06)" },
+      ], { duration: corta ? 400 : 620, easing: "linear", fill: "forwards" });
+      if (saltado) return;
+
+      // 4) ¡Se abre!
+      Sonido.abrir();
+      vibrar([30, 40, 90]);
+      el.classList.remove("cargando");
+      el.classList.add("abierta");
+      anima(arriba, [
+        { transform: "translateY(0) rotateX(0deg) rotate(0deg)" },
+        { transform: "translateY(-92%) rotateX(62deg) rotate(-9deg)", offset: 0.6 },
+        { transform: "translateY(-80%) rotateX(54deg) rotate(-6deg)" },
+      ], { duration: 620, easing: "cubic-bezier(.2,.9,.3,1)", fill: "forwards" });
+      anima($("#ib-haz"), [{ opacity: 0, transform: "scaleY(0)" }, { opacity: 1, transform: "scaleY(1)", offset: 0.25 },
+        { opacity: 0.85, transform: "scaleY(1.05)", offset: 0.7 }, { opacity: 0, transform: "scaleY(1.1)" }],
+        { duration: 1900, easing: "ease-out", fill: "forwards" });
+      anima($("#ib-luz"), [{ opacity: 0, transform: "scaleY(.2)" }, { opacity: 1, transform: "scaleY(1.15)" }], { duration: 260, fill: "forwards" });
+      anima($("#ib-destello"), [{ transform: "scale(0)", opacity: 1 }, { transform: "scale(16)", opacity: 0.95, offset: 0.5 },
+        { transform: "scale(26)", opacity: 0 }], { duration: 1100, easing: "cubic-bezier(.2,.8,.2,1)" });
+      anima($("#intro-flash"), [{ opacity: 0 }, { opacity: 0.75, offset: 0.15 }, { opacity: 0 }], { duration: 650 });
+      chispas(cx, cy, 26, "#FFCB45", r.width * 1.15);
+      chispas(cx, cy, 16, "#7FD8FF", r.width * 0.9);
+      await espera(160);
+      if (saltado) return;
+
+      // 5) Los Pokémon salen volando (en la versión del enlace, directo al Pokémon)
+      if (!conEnlace) {
+        escapan(cx, cy - r.height * 0.1);
+        const msg = $("#intro-msg");
+        msg.innerHTML = "¡Los Pokémon escaparon!<small>Encuéntralos en nuestra puerta</small>";
+        msg.classList.remove("oculto");
+        if (!corta) Voz.decir("¡Los Pokémon escaparon! Encuéntralos en nuestra puerta.");
+        await espera(corta ? 1100 : 2300);
+      } else {
+        await espera(420);
+      }
+      if (!saltado) terminar();
+    }
+
+    bola.addEventListener("click", (e) => { e.stopPropagation(); empezar(); });
+    el.addEventListener("click", (e) => { if (!e.target.closest("#intro-saltar")) empezar(); });
+    $("#intro-saltar").addEventListener("click", (e) => { e.stopPropagation(); saltado = true; Voz.callar(); terminar(); });
   }
 
   /* ---------------- 🏆 Salón de la Fama ---------------- */
@@ -1688,7 +2213,7 @@
   $$("[data-volver]").forEach((b) => b.addEventListener("click", () => {
     if (anterior === "camara") iniciarCamara(); else ir("inicio");
   }));
-  $("#btn-lanzar").addEventListener("click", lanzar);
+  $("#btn-auto").addEventListener("click", () => Tiro.auto());
   $("#btn-huir").addEventListener("click", () => {
     const p = encuentroActual;
     cerrarEncuentro();
@@ -1738,8 +2263,7 @@
   actualizarProgreso();
   Orbita.iniciar();
   prepararDetector();
-  intro();
-  revisarEnlace();
+  intro(revisarEnlace);
 
   // Para pruebas desde la consola
   window.PokeCam = { estado, ir };

@@ -35,11 +35,29 @@
   <!-- Nieve y confeti -->
   <canvas id="fx" aria-hidden="true"></canvas>
 
-  <!-- Intro -->
-  <div id="intro" class="intro oculto" aria-hidden="true">
-    <div class="intro-bola"></div>
-    <div class="intro-luz"></div>
-    <p class="intro-marca">Poké-Cámara</p>
+  <!-- Intro: se toca la Pokébola, se abre y empieza todo -->
+  <div id="intro" class="intro oculto" role="dialog" aria-label="Bienvenida">
+    <div class="intro-textos">
+      <p class="sobretitulo" id="intro-sobre">Concurso de puertas navideñas</p>
+      <p class="titulo"><span class="t1" data-texto="titulo1">Poké-Cámara</span><span class="t2" data-texto="titulo2">Navideña</span></p>
+    </div>
+    <button class="ib-btn" id="intro-bola" aria-label="Tocar la Pokébola para empezar">
+      <span class="ib-rayos" aria-hidden="true"></span>
+      <span class="ib-aura" aria-hidden="true"></span>
+      <span class="ib-sombra" aria-hidden="true"></span>
+      <span class="ib" id="ib" aria-hidden="true">
+        <span class="ib-abajo"></span>
+        <span class="ib-luz" id="ib-luz"></span>
+        <span class="ib-haz" id="ib-haz"></span>
+        <span class="ib-arriba" id="ib-arriba"><span class="ib-gorro"></span><span class="ib-pompon"></span></span>
+        <span class="ib-boton" id="ib-boton"></span>
+      </span>
+      <span class="ib-destello" id="ib-destello" aria-hidden="true"></span>
+    </button>
+    <p class="intro-toca" id="intro-toca">Toca la Pokébola para empezar</p>
+    <p class="intro-msg oculto" id="intro-msg" aria-live="polite"></p>
+    <button class="intro-saltar oculto" id="intro-saltar">Saltar ⏭</button>
+    <div class="intro-flash" id="intro-flash" aria-hidden="true"></div>
   </div>
 
   <!-- ================= PORTADA ================= -->
@@ -208,18 +226,27 @@
     <div class="ar-onda"></div><div class="ar-onda o2"></div>
     <div class="sombra"></div>
     <div class="sprite" id="sprite"><div class="cuerpo" id="sprite-cuerpo"></div></div>
+    <div class="ar-diana" id="diana"><i class="aro"></i><i class="nucleo" id="diana-nucleo"></i></div>
     <div class="placa" id="placa"><span id="placa-nombre"></span><span class="tipos" id="placa-tipos"></span></div>
     <div class="burbuja oculto" id="burbuja"></div>
   </div>
 
-  <div id="encuentro" class="hoja oculto" role="dialog" aria-live="polite">
-    <div class="hoja-asa"></div>
-    <p class="hoja-sobre" id="enc-sobre">¡Un Pokémon salvaje apareció!</p>
-    <h3 class="hoja-nombre" id="enc-nombre"></h3>
-    <div class="tipos" id="enc-tipos"></div>
-    <button class="btn btn-primario btn-xl" id="btn-lanzar"><span class="pb-lugar"></span><span id="btn-lanzar-texto">¡Lanzar Pokébola!</span></button>
-    <button class="btn btn-texto" id="btn-huir">Seguir buscando</button>
+  <!-- Encuentro: cartel arriba y la Pokébola abajo, lista para lanzarla con el dedo -->
+  <div id="encuentro" class="encuentro oculto" role="dialog" aria-live="polite" aria-labelledby="enc-nombre">
+    <div class="enc-cartel" id="enc-cartel">
+      <p class="enc-sobre" id="enc-sobre">¡Un Pokémon salvaje apareció!</p>
+      <h3 class="enc-nombre" id="enc-nombre"></h3>
+      <div class="tipos" id="enc-tipos"></div>
+    </div>
+    <div class="enc-dock" id="enc-dock">
+      <p class="enc-pista" id="enc-pista">Desliza la Pokébola hacia arriba</p>
+      <div class="enc-base" id="enc-base" aria-hidden="true"></div>
+      <span class="enc-mano" id="enc-mano" aria-hidden="true">👆</span>
+      <button class="enc-lado izq" id="btn-huir"><span class="enc-ico" aria-hidden="true">🏃</span><span id="btn-huir-texto">Seguir buscando</span></button>
+      <button class="enc-lado der oculto" id="btn-auto"><span class="enc-ico" aria-hidden="true">🎯</span><span>Lanzar por mí</span></button>
+    </div>
   </div>
+  <div id="bola-tiro" class="bola-tiro oculto" aria-hidden="true"></div>
 
   <div id="cine" class="cine oculto" aria-hidden="true">
     <div class="cine-oscuro"></div>

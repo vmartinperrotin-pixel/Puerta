@@ -246,36 +246,272 @@ body.con-encuentro .btn-sonido { display: none; }
 .pb-mini { --s: 26px; animation: menear 1.6s ease-in-out infinite; }
 @keyframes menear { 0%, 60%, 100% { transform: rotate(0); } 70% { transform: rotate(-18deg); } 85% { transform: rotate(14deg); } }
 
-/* ---------- Intro ---------- */
+/* ---------- Intro: tocar la Pokébola y que se abra ---------- */
+body.con-intro #inicio, body.con-intro .btn-sonido { visibility: hidden; }
+body.con-intro .chispa { z-index: 103; }
 .intro {
+  --ib: min(54vw, 232px);
   position: fixed;
   inset: 0;
   z-index: 100;
-  display: grid;
-  place-items: center;
-  background: radial-gradient(circle at 50% 45%, #22307a, var(--noche-1) 70%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: env(safe-area-inset-top) 20px env(safe-area-inset-bottom);
+  overflow: hidden;
+  text-align: center;
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+  background: radial-gradient(circle at 50% 54%, rgba(52, 72, 170, .55), rgba(10, 15, 44, .2) 55%, transparent 78%);
 }
-.intro .pb { --s: 120px; }
-.intro-luz {
+.intro-textos { position: relative; z-index: 2; margin-bottom: clamp(34px, 7vh, 64px); transition: opacity .4s, transform .4s var(--suave); }
+.intro .titulo { margin-bottom: 0; }
+.intro .titulo .t1 { font-size: clamp(2.4rem, 12vw, 3.9rem); }
+.intro.empezo .intro-textos { opacity: 0; transform: translateY(-16px) scale(.96); }
+
+/* La Pokébola grande */
+.ib-btn {
+  position: relative;
+  z-index: 1;
+  width: var(--ib); height: var(--ib);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.ib-btn:focus-visible { outline: 3px solid var(--oro); outline-offset: 14px; }
+.ib-rayos {
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 240vmax; height: 240vmax;
+  margin: -120vmax 0 0 -120vmax;
+  z-index: -1;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 236, 170, .22) 0deg 6deg, transparent 6deg 18deg);
+  -webkit-mask: radial-gradient(circle, #000 3%, transparent 30%);
+  mask: radial-gradient(circle, #000 3%, transparent 30%);
+  opacity: .5;
+  animation: girar 50s linear infinite;
+  pointer-events: none;
+  transition: opacity .3s;
+}
+.intro.abierta .ib-rayos {
+  opacity: 1;
+  animation-duration: 7s;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 255, 255, .6) 0deg 5deg, rgba(127, 216, 255, .12) 5deg 15deg);
+}
+.ib-aura {
+  position: absolute;
+  inset: -22%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(127, 216, 255, .38), transparent 64%);
+  animation: latido 2.2s ease-in-out infinite;
+  pointer-events: none;
+  transition: transform .45s, opacity .45s;
+}
+.intro.cargando .ib-aura {
+  animation: none;
+  transform: scale(1.3);
+  background: radial-gradient(circle, rgba(255, 255, 255, .8), rgba(127, 216, 255, .4) 38%, transparent 64%);
+}
+.ib-sombra {
+  position: absolute;
+  left: 16%; right: 16%;
+  bottom: -15%;
+  height: 10%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, .55), transparent);
+  animation: ib-sombra 3.2s ease-in-out infinite;
+}
+.ib { position: absolute; inset: 0; perspective: calc(var(--ib) * 4); animation: ib-flota 3.2s ease-in-out infinite; }
+@keyframes ib-flota { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-14px) rotate(3deg); } }
+@keyframes ib-sombra { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(.82); opacity: .7; } }
+.intro.empezo .ib, .intro.empezo .ib-sombra { animation: none; }
+.ib-arriba, .ib-abajo { position: absolute; left: 0; right: 0; height: 50%; border: calc(var(--ib) * .045) solid #15151c; }
+.ib-arriba {
+  top: 0;
+  z-index: 3;
+  border-bottom-width: calc(var(--ib) * .05);
+  border-radius: 999px 999px 0 0;
+  background:
+    radial-gradient(ellipse 22% 30% at 29% 42%, rgba(255, 255, 255, .95), rgba(255, 255, 255, 0) 72%),
+    radial-gradient(ellipse 90% 70% at 50% 120%, rgba(60, 0, 10, .35), transparent 70%),
+    linear-gradient(180deg, #ff7d8b 0%, #ee2b42 42%, #a30e26 100%);
+  transform-origin: 50% 100%;
+}
+.ib-abajo {
+  bottom: 0;
+  z-index: 1;
+  border-top-width: calc(var(--ib) * .05);
+  border-radius: 0 0 999px 999px;
+  background:
+    radial-gradient(ellipse 70% 55% at 42% 0%, #fff, rgba(255, 255, 255, 0) 72%),
+    linear-gradient(180deg, #f7f8fc 0%, #dfe3ee 52%, #a4abc2 100%);
+}
+.ib-boton {
+  position: absolute;
+  z-index: 4;
+  left: 50%; top: 50%;
+  width: 31%; height: 31%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, #e3e6ee 0 52%, #15151c 54%);
+  transition: opacity .3s;
+}
+.ib-boton::after {
+  content: "";
+  position: absolute;
+  inset: 26%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #fff, #e3e7f2);
+  box-shadow: 0 0 0 0 rgba(255, 255, 255, .7);
+  transition: background .2s, box-shadow .2s;
+}
+.intro:not(.empezo) .ib-boton::after { animation: ib-pulso 1.7s ease-out infinite; }
+@keyframes ib-pulso { 0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, .8); } 100% { box-shadow: 0 0 0 calc(var(--ib) * .13) rgba(255, 255, 255, 0); } }
+.ib-boton.brilla::after { background: radial-gradient(circle, #fff, #ffc2ca); box-shadow: 0 0 calc(var(--ib) * .05) calc(var(--ib) * .02) #ff4d5e, 0 0 calc(var(--ib) * .16) calc(var(--ib) * .05) rgba(255, 77, 94, .75); }
+.intro.cargando .ib-boton::after { background: #fff; box-shadow: 0 0 calc(var(--ib) * .08) calc(var(--ib) * .04) #fff, 0 0 calc(var(--ib) * .22) calc(var(--ib) * .09) rgba(127, 216, 255, .85); }
+.intro.abierta .ib-boton { opacity: .0; }
+.ib-luz {
+  position: absolute;
+  z-index: 2;
+  left: 3%; right: 3%;
+  top: 39%; height: 22%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #fff 0%, #fff 38%, #d9f5ff 62%, rgba(127, 216, 255, 0) 100%);
+  box-shadow: 0 0 calc(var(--ib) * .2) calc(var(--ib) * .06) rgba(190, 240, 255, .8);
+  opacity: 0;
+}
+.ib-haz {
+  position: absolute;
+  z-index: 2;
+  left: -6%; right: -6%;
+  bottom: 50%;
+  height: 210%;
+  transform-origin: 50% 100%;
+  background: linear-gradient(to top, rgba(255, 255, 255, .95), rgba(200, 242, 255, .55) 38%, rgba(127, 216, 255, 0) 92%);
+  clip-path: polygon(34% 100%, 66% 100%, 100% 0, 0 0);
+  filter: blur(5px);
+  opacity: 0;
+  pointer-events: none;
+}
+.ib-gorro {
+  position: absolute;
+  left: calc(var(--ib) * .075);
+  top: calc(var(--ib) * -.272);
+  width: calc(var(--ib) * .747);
+  height: calc(var(--ib) * .467);
+  transform: rotate(-14deg);
+  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .25));
+}
+.ib-gorro::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#f04646, #b51d1d);
+  clip-path: polygon(8% 100%, 92% 100%, 70% 20%, 40% 0);
+}
+.ib-gorro::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 26%;
+  border-radius: 999px;
+  background: linear-gradient(#fff, #e3e7f0);
+}
+.ib-pompon {
+  position: absolute;
+  left: calc(var(--ib) * .248);
+  top: calc(var(--ib) * -.318);
+  width: calc(var(--ib) * .147);
+  height: calc(var(--ib) * .147);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff, #dfe3ee);
+}
+.ib-destello {
   position: absolute;
   left: 50%; top: 50%;
   width: 40px; height: 40px;
   margin: -20px 0 0 -20px;
+  z-index: 5;
   border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 0 60px 30px #fff;
+  background: radial-gradient(circle, #fff 0 45%, rgba(210, 245, 255, .9) 60%, rgba(127, 216, 255, 0) 72%);
   transform: scale(0);
+  pointer-events: none;
 }
-.intro-marca {
-  position: absolute;
-  bottom: calc(14% + env(safe-area-inset-bottom));
-  margin: 0;
+
+.intro-toca {
+  position: relative;
+  z-index: 2;
+  margin: clamp(40px, 8vh, 70px) 0 0;
   font-family: var(--f-titulo);
   font-weight: 600;
-  font-size: .9rem;
-  letter-spacing: 6px;
+  font-size: 1.15rem;
+  color: #fff;
+  text-shadow: 0 0 14px rgba(127, 216, 255, .85);
+  animation: toca 1.7s ease-in-out infinite;
+}
+@keyframes toca { 50% { opacity: .5; transform: scale(.97); } }
+.intro.empezo .intro-toca { animation: none; opacity: 0; transition: opacity .3s; }
+.intro-msg {
+  position: absolute;
+  z-index: 4;
+  left: 12px; right: 12px;
+  top: calc(13% + env(safe-area-inset-top));
+  margin: 0;
+  font-family: var(--f-titulo);
+  font-weight: 700;
+  font-size: clamp(2rem, 10vw, 3.1rem);
+  line-height: 1.05;
+  color: var(--oro);
+  -webkit-text-stroke: 2px #2a4fb0;
+  paint-order: stroke fill;
+  text-shadow: 0 5px 0 #1b2f6e, 0 12px 26px rgba(0, 0, 0, .55);
+  pointer-events: none;
+}
+.intro-msg small {
+  display: block;
+  margin-top: 10px;
+  font-size: .4em;
+  letter-spacing: 2.5px;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, .7);
+  color: #fff;
+  -webkit-text-stroke: 0;
+  text-shadow: 0 0 14px rgba(127, 216, 255, .95), 0 2px 4px rgba(0, 0, 0, .5);
+}
+.intro-msg:not(.oculto) { animation: quien-entra .6s var(--elastico) both; }
+.intro-saltar {
+  position: absolute;
+  z-index: 6;
+  right: 14px;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, .25);
+  background: rgba(255, 255, 255, .1);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  color: rgba(255, 255, 255, .85);
+  font-family: var(--f-texto);
+  font-weight: 800;
+  font-size: .85rem;
+  cursor: pointer;
+  animation: aparecer-halo .4s ease-out .3s both;
+}
+.intro-flash { position: absolute; inset: 0; z-index: 8; background: #fff; opacity: 0; pointer-events: none; }
+.intro-poke {
+  position: absolute;
+  left: 0; top: 0;
+  z-index: 3;
+  width: calc(var(--ib) * .62);
+  height: calc(var(--ib) * .62);
+  object-fit: contain;
+  pointer-events: none;
+  will-change: transform, opacity;
+  filter: brightness(0) invert(1) drop-shadow(0 0 4px #fff) drop-shadow(0 0 16px var(--hielo));
 }
 
 /* ---------- Portada ---------- */
@@ -606,7 +842,7 @@ body.con-encuentro .hud-abajo { display: none; }
 .cuerpo.con-imagen { background: none; box-shadow: none; border-radius: 0; }
 .cuerpo.con-imagen img {
   width: 100%; height: 100%;
-  transform-origin: 50% 92%;
+  transform-origin: 50% 96%;
   filter: brightness(1) drop-shadow(0 0 2px #fff) drop-shadow(0 0 14px var(--color, #fff)) drop-shadow(0 14px 14px rgba(0, 0, 0, .45));
   transition: filter .5s ease-out;
   animation: respira 2.4s ease-in-out infinite;
@@ -700,34 +936,221 @@ body.con-encuentro .hud-abajo { display: none; }
 }
 .tipo.legendario { color: var(--tinta); text-shadow: none; background: linear-gradient(90deg, #ffe58a, var(--oro), #ffe58a); }
 
-/* ---------- Hoja de encuentro ---------- */
-.hoja {
-  position: fixed;
-  z-index: 30;
+/* ---------- Encuentro: cartel arriba + lanzar con el dedo ---------- */
+.encuentro { position: fixed; inset: 0; z-index: 30; pointer-events: none; }
+.enc-cartel {
+  position: absolute;
   left: 50%;
-  bottom: calc(12px + env(safe-area-inset-bottom));
-  width: min(94vw, 440px);
-  padding: 10px 18px 6px;
-  border-radius: 28px;
+  top: calc(12px + env(safe-area-inset-top));
+  width: min(92vw, 420px);
+  padding: 9px 18px 11px;
+  border-radius: 24px;
   text-align: center;
-  background: rgba(14, 16, 42, .8);
-  border: 1px solid rgba(255, 255, 255, .16);
-  -webkit-backdrop-filter: blur(20px) saturate(150%);
-  backdrop-filter: blur(20px) saturate(150%);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, .55);
+  background: linear-gradient(180deg, rgba(24, 30, 76, .84), rgba(10, 12, 36, .8));
+  border: 1px solid rgba(255, 255, 255, .18);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(18px) saturate(150%);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .14);
   transform: translateX(-50%);
-  animation: hoja .5s var(--elastico) both;
+  animation: cartel .6s var(--elastico) both;
 }
-@keyframes hoja { from { transform: translate(-50%, 110%); } to { transform: translate(-50%, 0); } }
-.hoja-asa { width: 42px; height: 5px; margin: 0 auto 10px; border-radius: 3px; background: rgba(255, 255, 255, .28); }
-.hoja-sobre { margin: 0; font-size: .78rem; font-weight: 800; letter-spacing: 2.5px; text-transform: uppercase; color: var(--hielo); }
-.hoja-nombre { margin: 2px 0 8px; font-family: var(--f-titulo); font-size: 2rem; font-weight: 700; line-height: 1.1; }
-.hoja.leg { border-color: rgba(255, 203, 69, .7); box-shadow: 0 0 50px rgba(255, 203, 69, .35), 0 24px 60px rgba(0, 0, 0, .55); }
-.hoja.leg .hoja-sobre { color: var(--oro); }
+.enc-cartel::before {
+  /* filo de color del Pokémon */
+  content: "";
+  position: absolute;
+  left: 18%; right: 18%; top: -1px;
+  height: 3px;
+  border-radius: 0 0 4px 4px;
+  background: linear-gradient(90deg, transparent, var(--color, var(--hielo)), transparent);
+  box-shadow: 0 0 14px var(--color, var(--hielo));
+}
+@keyframes cartel { from { opacity: 0; transform: translate(-50%, -34px) scale(.9); } }
+.enc-sobre { margin: 0; font-size: .7rem; font-weight: 800; letter-spacing: 2.5px; text-transform: uppercase; color: var(--hielo); }
+.enc-nombre {
+  margin: 0 0 6px;
+  font-family: var(--f-titulo);
+  font-size: clamp(1.55rem, 7.4vw, 2.1rem);
+  font-weight: 700;
+  line-height: 1.12;
+  text-shadow: 0 2px 14px var(--color-a, transparent);
+}
+.encuentro.leg .enc-cartel { border-color: rgba(255, 203, 69, .75); box-shadow: 0 0 44px rgba(255, 203, 69, .35), 0 18px 40px rgba(0, 0, 0, .45); }
+.encuentro.leg .enc-sobre { color: var(--oro); }
+.encuentro.leg .enc-cartel::before { background: linear-gradient(90deg, transparent, var(--oro), transparent); box-shadow: 0 0 14px var(--oro); }
+
+/* Zona de lanzamiento: se puede deslizar desde cualquier parte de abajo */
+.enc-dock {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: calc(min(42vh, 310px) + env(safe-area-inset-bottom));
+  pointer-events: auto;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  background: linear-gradient(to top, rgba(5, 8, 25, .78), rgba(5, 8, 25, .35) 46%, transparent);
+  animation: aparecer-halo .4s ease-out both;
+}
+.encuentro.lanzado .enc-dock { opacity: 0; pointer-events: none; transition: opacity .3s; }
+.enc-base {
+  position: absolute;
+  left: 50%;
+  bottom: calc(62px + env(safe-area-inset-bottom));
+  width: 132px; height: 36px;
+  margin-left: -66px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, .6), rgba(127, 216, 255, .28) 55%, transparent);
+  box-shadow: 0 0 34px rgba(127, 216, 255, .32);
+  animation: latido 2s ease-in-out infinite;
+}
+.encuentro.leg .enc-base { background: radial-gradient(closest-side, rgba(255, 240, 200, .7), rgba(255, 203, 69, .32) 55%, transparent); box-shadow: 0 0 34px rgba(255, 203, 69, .4); }
+.enc-pista {
+  position: absolute;
+  left: 50%;
+  bottom: calc(194px + env(safe-area-inset-bottom));
+  margin: 0;
+  padding: 8px 15px;
+  max-width: calc(100vw - 24px);
+  border-radius: 999px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background: rgba(10, 12, 32, .7);
+  border: 1px solid rgba(255, 255, 255, .2);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  font-weight: 800;
+  font-size: .9rem;
+  transform: translateX(-50%);
+  transition: color .2s;
+}
+.enc-pista.aviso { color: var(--oro); border-color: rgba(255, 203, 69, .55); animation: pista-aviso .55s var(--elastico); }
+@keyframes pista-aviso {
+  0% { transform: translateX(-50%) scale(.7); }
+  55% { transform: translateX(-50%) scale(1.1); }
+  100% { transform: translateX(-50%) scale(1); }
+}
+.enc-mano {
+  position: absolute;
+  left: 50%;
+  bottom: calc(58px + env(safe-area-inset-bottom));
+  margin-left: -8px;
+  font-size: 46px;
+  line-height: 1;
+  pointer-events: none;
+  opacity: 0;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .55));
+}
+.enc-mano.activa { animation: mano 2.3s cubic-bezier(.45, 0, .2, 1) infinite; }
+@keyframes mano {
+  0% { opacity: 0; transform: translate(14px, 22px) scale(1.12); }
+  14% { opacity: 1; transform: translate(10px, 6px) scale(.92); }
+  56% { opacity: 1; transform: translate(0, -74px) scale(.92); }
+  70%, 100% { opacity: 0; transform: translate(-2px, -90px) scale(.92); }
+}
+.enc-lado {
+  position: absolute;
+  bottom: calc(22px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  width: 88px;
+  padding: 6px 2px;
+  border: 0;
+  background: none;
+  color: #fff;
+  font-family: var(--f-texto);
+  font-weight: 800;
+  font-size: .72rem;
+  line-height: 1.15;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, .6);
+  cursor: pointer;
+}
+.enc-lado.izq { left: max(6px, env(safe-area-inset-left)); }
+.enc-lado.der { right: max(6px, env(safe-area-inset-right)); animation: quien-entra .5s var(--elastico) both; }
+.enc-ico {
+  display: grid;
+  place-items: center;
+  width: 50px; height: 50px;
+  border-radius: 50%;
+  font-size: 1.35rem;
+  text-shadow: none;
+  background: rgba(255, 255, 255, .13);
+  border: 1px solid rgba(255, 255, 255, .26);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, .3);
+  transition: transform .15s var(--suave);
+}
+.enc-lado:active .enc-ico { transform: scale(.9); }
+#btn-auto .enc-ico { background: linear-gradient(180deg, #ffe58a, var(--oro) 55%, var(--oro-2)); border-color: rgba(255, 255, 255, .6); box-shadow: 0 0 18px rgba(255, 203, 69, .55); }
+
+/* La Pokébola que se arrastra */
+.bola-tiro { position: fixed; left: 0; top: 0; z-index: 36; pointer-events: none; will-change: transform; }
+.bola-tiro .pb {
+  --s: 72px;
+  filter: drop-shadow(0 10px 10px rgba(0, 0, 0, .45));
+  animation: bola-espera 1.9s ease-in-out infinite;
+}
+.bola-tiro.agarrada .pb { animation: none; filter: drop-shadow(0 16px 14px rgba(0, 0, 0, .4)) drop-shadow(0 0 12px rgba(255, 255, 255, .6)); }
+@keyframes bola-espera { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-7px) rotate(-7deg); } }
+
+/* Diana que se encoge sobre el Pokémon: lanzar cuando está chiquita da más puntos */
+.ar-diana {
+  position: absolute;
+  left: 50%; top: 56%;
+  width: 78%; height: 78%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  display: none;
+}
+body.con-tiro .ar-diana { display: block; animation: aparecer-halo .5s ease-out .2s both; }
+.ar.absorbido .ar-diana { display: none; }
+.ar-diana .aro, .ar-diana .nucleo { position: absolute; inset: 0; border-radius: 50%; }
+.ar-diana .aro {
+  border: 3px solid rgba(255, 255, 255, .9);
+  box-shadow: 0 0 12px rgba(255, 255, 255, .5), inset 0 0 12px rgba(255, 255, 255, .3);
+}
+.ar-diana .nucleo {
+  border: 5px solid #4ade80;
+  box-shadow: 0 0 14px currentColor;
+  animation: diana 2s linear infinite;
+}
+@keyframes diana {
+  0% { transform: scale(1); border-color: #4ade80; color: #4ade80; opacity: 0; }
+  8% { opacity: 1; }
+  45% { border-color: #ffcb45; color: #ffcb45; }
+  90% { transform: scale(.26); border-color: #ff4d6d; color: #ff4d6d; opacity: 1; }
+  100% { transform: scale(.26); border-color: #ff4d6d; color: #ff4d6d; opacity: 0; }
+}
+body.con-encuentro .placa { opacity: 0 !important; }
+
+/* "¡Excelente!", "¡Genial!", "¡Bien!" */
+.calif {
+  position: fixed;
+  left: 0; top: 0;
+  z-index: 46;
+  font-family: var(--f-titulo);
+  font-weight: 700;
+  font-size: clamp(2rem, 10vw, 2.8rem);
+  line-height: 1;
+  white-space: nowrap;
+  color: #fff;
+  -webkit-text-stroke: 3px var(--c, var(--oro));
+  paint-order: stroke fill;
+  text-shadow: 0 0 22px var(--c, var(--oro)), 0 5px 0 rgba(0, 0, 0, .35);
+  pointer-events: none;
+}
+.calif small { display: block; margin-top: 4px; font-size: .38em; letter-spacing: 3px; text-transform: uppercase; -webkit-text-stroke: 0; text-shadow: 0 2px 6px rgba(0, 0, 0, .6); }
+
+/* Mientras hay encuentro, la barra de arriba de la cámara se esconde (el cartel toma su lugar) */
+.hud-arriba { transition: opacity .3s, transform .3s var(--suave); }
+body.con-encuentro .hud-arriba { opacity: 0; transform: translateY(-24px); pointer-events: none; }
 
 /* ---------- Captura ---------- */
 .bola-vuelo { position: fixed; left: 0; top: 0; z-index: 40; pointer-events: none; will-change: transform; }
-.bola-vuelo .pb { --s: 58px; filter: drop-shadow(0 8px 10px rgba(0, 0, 0, .45)); }
+.bola-vuelo .pb { --s: 72px; filter: drop-shadow(0 8px 10px rgba(0, 0, 0, .45)); }
 .estela {
   position: fixed;
   left: 0; top: 0;
@@ -1085,7 +1508,7 @@ body.con-encuentro .hud-abajo { display: none; }
   animation: flotar 3s ease-in-out infinite;
   filter: drop-shadow(0 0 22px var(--color-a, transparent)) drop-shadow(0 10px 10px rgba(0, 0, 0, .45));
 }
-.ficha-img img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.ficha-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .sello {
   position: absolute;
   top: 12px; right: 12px;
